@@ -1,0 +1,2140 @@
+MROffice — Biên bản build và kiểm thử MIS — 2026-11-27 (Asia/Bangkok)
+
+Tổng hợp nghiệm thu
+
+Nguồn                  https://github.com/XinaTian/MROffice.git
+Nhánh và commit        main / 77a57b8 / 77a57b8c22a8bc50cc14b43671fb1ae95e4cff75
+Thư mục nghiệm thu     /home/cuongdo/MROffice/MROffice-acceptance
+Môi trường thực chạy   Ubuntu 25.04 x86_64 • RAM 15 GiB • 16 CPU logic
+Công cụ thực chạy      Node v22.23.5 • npm 10.9.9 • Git 2.48.1
+Hoàn tất              2026-11-27T11:42:36+07:00 (Asia/Bangkok)
+Build dist             244M (du -sh), 250,342,947 byte (du -sb)
+
+Pipeline CI cục bộ     PASS
+
+Cảnh báo Vite          19 tham chiếu tài nguyên không phân giải lúc build (ảnh và font).
+
+- Web npm ci — PASS
+- Third-party notices — PASS
+- Fonts — PASS
+- Build — PASS
+- Chromium — PASS
+- Web smoke — PASS
+- Desktop npm ci — PASS
+- Desktop typecheck và unit tests — PASS (48/48)
+- Preview — PASS (HTTP 200 OK, nội dung trùng dist/index.html)
+- PDF mở, tải bản gốc và mở lại — PASS
+
+Phạm vi xác nhận trên web playground
+
+- Smoke CI kiểm tra trình soạn thảo Document, Spreadsheet, Presentation và Code cùng việc mở HTML. Xem tên và kích thước file thực tế trong log.
+- Mở/sửa/lưu/mở lại .docx, .xlsx và .pptx — KHÔNG HỖ TRỢ trong web playground mã nguồn mở. Bộ nạp editor tại commit nghiệm thu liệt kê .mrdoc, .mrsheet và .mrslides.
+- Lưu chỉnh sửa vào file PDF — KHÔNG HỖ TRỢ trong web playground mã nguồn mở. Nút Save tải lại byte của file gốc. PDF bị bỏ qua trong vòng lặp tạo file của smoke CI.
+- Nguồn phạm vi: README.md, apps/playground/src/editors.generated.ts, packages/pdf/README.md, packages/pdf/src/index.tsx và scripts/smoke.mjs tại commit trên.
+- Node 22 và Chromium được cài trong /tmp cho lượt nghiệm thu. Playwright tải bản Chromium dự phòng ubuntu24.04-x64 và dùng thư viện hệ thống sẵn có trên Ubuntu 25.04.
+- Log chi tiết giữ lại dữ liệu môi trường và lần thử clone ban đầu đã có sẵn. Kết quả nghiệm thu lấy từ bản clone MROffice-acceptance tại commit ghi trên.
+
+Log chi tiết
+
+
+$ node -v
+v24.22.2
+
+$ npm -v
+11.19.1
+
+$ git --version
+git version 2.48.1
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 25.04"
+NAME="Ubuntu"
+VERSION_ID="25.04"
+VERSION="25.04 (Plucky Puffin)"
+VERSION_CODENAME=plucky
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=plucky
+LOGO=ubuntu-logo
+
+$ uname -srmo
+Linux 6.14.0-37-generic x86_64 GNU/Linux
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       4.4Gi       700Mi       193Mi        10Gi        10Gi
+Swap:           19Gi       1.3Gi        18Gi
+
+$ lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           45 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  16
+On-line CPU(s) list:                     0-15
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) CPU E5-2699C v4 @ 2.20GHz
+CPU family:                              6
+Model:                                   79
+Thread(s) per core:                      1
+Core(s) per socket:                      4
+Socket(s):                               4
+Stepping:                                1
+BogoMIPS:                                4389.83
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 invpcid rdseed adx smap xsaveopt arat md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       VMware
+Virtualization type:                     full
+L1d cache:                               512 KiB (16 instances)
+L1i cache:                               512 KiB (16 instances)
+L2 cache:                                4 MiB (16 instances)
+L3 cache:                                220 MiB (4 instances)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-15
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+
+$ df -h . /tmp
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       147G  136G  3.7G  98% /home/cuongdo/MROffice
+tmpfs           7.6G   53M  7.5G   1% /tmp
+
+$ git clone --branch main --single-branch https://github.com/XinaTian/MROffice.git MROffice-main
+Cloning into 'MROffice-main'...
+fatal: unable to access 'https://github.com/XinaTian/MROffice.git/': Could not resolve host: github.com
+[exit 128]
+
+$ git clone --branch main --single-branch https://github.com/XinaTian/MROffice.git MROffice-main (retry with network access)
+Cloning into 'MROffice-main'...
+
+$ timeout 120 git clone --depth 1 --branch main --single-branch https://github.com/XinaTian/MROffice.git MROffice-acceptance
+Cloning into 'MROffice-acceptance'...
+Updating files:  11% (576/5226)
+Updating files:  12% (628/5226)
+Updating files:  13% (680/5226)
+Updating files:  14% (732/5226)
+Updating files:  15% (784/5226)
+Updating files:  16% (837/5226)
+Updating files:  17% (889/5226)
+Updating files:  18% (941/5226)
+Updating files:  19% (993/5226)
+Updating files:  20% (1046/5226)
+Updating files:  21% (1098/5226)
+Updating files:  21% (1145/5226)
+Updating files:  22% (1150/5226)
+Updating files:  23% (1202/5226)
+Updating files:  23% (1224/5226)
+Updating files:  24% (1255/5226)
+Updating files:  25% (1307/5226)
+Updating files:  26% (1359/5226)
+Updating files:  27% (1412/5226)
+Updating files:  28% (1464/5226)
+Updating files:  29% (1516/5226)
+Updating files:  30% (1568/5226)
+Updating files:  31% (1621/5226)
+Updating files:  32% (1673/5226)
+Updating files:  33% (1725/5226)
+Updating files:  34% (1777/5226)
+Updating files:  35% (1830/5226)
+Updating files:  36% (1882/5226)
+Updating files:  37% (1934/5226)
+Updating files:  38% (1986/5226)
+Updating files:  39% (2039/5226)
+Updating files:  40% (2091/5226)
+Updating files:  41% (2143/5226)
+Updating files:  42% (2195/5226)
+Updating files:  43% (2248/5226)
+Updating files:  43% (2298/5226)
+Updating files:  44% (2300/5226)
+Updating files:  45% (2352/5226)
+Updating files:  46% (2404/5226)
+Updating files:  47% (2457/5226)
+Updating files:  48% (2509/5226)
+Updating files:  49% (2561/5226)
+Updating files:  50% (2613/5226)
+Updating files:  51% (2666/5226)
+Updating files:  52% (2718/5226)
+Updating files:  53% (2770/5226)
+Updating files:  54% (2823/5226)
+Updating files:  55% (2875/5226)
+Updating files:  56% (2927/5226)
+Updating files:  57% (2979/5226)
+Updating files:  58% (3032/5226)
+Updating files:  59% (3084/5226)
+Updating files:  60% (3136/5226)
+Updating files:  61% (3188/5226)
+Updating files:  62% (3241/5226)
+Updating files:  63% (3293/5226)
+Updating files:  64% (3345/5226)
+Updating files:  65% (3397/5226)
+Updating files:  65% (3398/5226)
+Updating files:  65% (3399/5226)
+Updating files:  66% (3450/5226)
+Updating files:  67% (3502/5226)
+Updating files:  68% (3554/5226)
+Updating files:  69% (3606/5226)
+Updating files:  70% (3659/5226)
+Updating files:  71% (3711/5226)
+Updating files:  72% (3763/5226)
+Updating files:  73% (3815/5226)
+Updating files:  74% (3868/5226)
+Updating files:  75% (3920/5226)
+Updating files:  76% (3972/5226)
+Updating files:  77% (4025/5226)
+Updating files:  78% (4077/5226)
+Updating files:  79% (4129/5226)
+Updating files:  80% (4181/5226)
+Updating files:  81% (4234/5226)
+Updating files:  82% (4286/5226)
+Updating files:  83% (4338/5226)
+Updating files:  84% (4390/5226)
+Updating files:  85% (4443/5226)
+Updating files:  86% (4495/5226)
+Updating files:  87% (4547/5226)
+Updating files:  88% (4599/5226)
+Updating files:  89% (4652/5226)
+Updating files:  90% (4704/5226)
+Updating files:  91% (4756/5226)
+Updating files:  92% (4808/5226)
+Updating files:  92% (4811/5226)
+Updating files:  93% (4861/5226)
+Updating files:  94% (4913/5226)
+Updating files:  95% (4965/5226)
+Updating files:  96% (5017/5226)
+Updating files:  97% (5070/5226)
+Updating files:  98% (5122/5226)
+Updating files:  99% (5174/5226)
+Updating files: 100% (5226/5226)
+Updating files: 100% (5226/5226), done.
+[exit 0]
++ mkdir -p /tmp/mroffice-uat-runtime
++ curl -fsSL --max-time 120 https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt -o /tmp/mroffice-uat-runtime/SHASUMS256.txt
++ cd /tmp/mroffice-uat-runtime
+++ awk '$2 ~ /^node-v22.*-linux-x64\.tar\.xz$/ {print $2; exit}' SHASUMS256.txt
++ archive=node-v22.23.5-linux-x64.tar.xz
++ test -n node-v22.23.5-linux-x64.tar.xz
++ curl -fsSL --max-time 120 https://nodejs.org/dist/latest-v22.x/node-v22.23.5-linux-x64.tar.xz -o node-v22.23.5-linux-x64.tar.xz
++ awk -v archive=node-v22.23.5-linux-x64.tar.xz '$2 == archive' SHASUMS256.txt
++ sha256sum -c -
+node-v22.23.5-linux-x64.tar.xz: OK
++ tar -xJf node-v22.23.5-linux-x64.tar.xz
++ ln -sfn node-v22.23.5-linux-x64 node22
++ export PATH=/tmp/mroffice-uat-runtime/node22/bin:/home/cuongdo/.local/bin:/home/cuongdo/.codex/tmp/arg0-linux/codex-arg0dQqEKs:/home/cuongdo/.local/bin:/home/cuongdo/.nvm/versions/node/v24.22.2/bin:/home/cuongdo/miniconda3/bin:/home/cuongdo/miniconda3/condabin:/home/cuongdo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/cuongdo/.local/bin:/home/cuongdo/.local/bin:/home/cuongdo/.local/bin:/home/cuongdo/.vscode/extensions/openai.chatgpt-26.1111.21308-linux-x64/bin/linux-x86_64:/home/cuongdo/.local/bin
++ PATH=/tmp/mroffice-uat-runtime/node22/bin:/home/cuongdo/.local/bin:/home/cuongdo/.codex/tmp/arg0-linux/codex-arg0dQqEKs:/home/cuongdo/.local/bin:/home/cuongdo/.nvm/versions/node/v24.22.2/bin:/home/cuongdo/miniconda3/bin:/home/cuongdo/miniconda3/condabin:/home/cuongdo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/cuongdo/.local/bin:/home/cuongdo/.local/bin:/home/cuongdo/.local/bin:/home/cuongdo/.vscode/extensions/openai.chatgpt-26.1111.21308-linux-x64/bin/linux-x86_64:/home/cuongdo/.local/bin
++ node -v
+v22.23.5
++ npm -v
+10.9.9
+
+--- web | 2026-11-27T11:31:19+07:00 ---
+Thư mục clone nghiệm thu: /home/cuongdo/MROffice/MROffice-acceptance
+
+$ node -v
+v22.23.5
+[exit 0]
+
+$ npm -v
+10.9.9
+[exit 0]
+
+$ git --version
+git version 2.48.1
+[exit 0]
+
+$ git branch --show-current
+main
+[exit 0]
+
+$ git rev-parse --short HEAD
+77a57b8
+[exit 0]
+
+$ git rev-parse HEAD
+77a57b8c22a8bc50cc14b43671fb1ae95e4cff75
+[exit 0]
+
+$ git show -s --format=%h %s HEAD
+77a57b8 Update the editors to 88a6b393cc
+[exit 0]
+
+$ git status --short --branch
+## main...origin/main
+[exit 0]
+
+$ cat .github/workflows/ci.yml
+# Install, build and smoke-test the editors on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Licenses
+        run: node scripts/third-party-notices.mjs --check
+      - name: Office substitute fonts
+        run: npm run fonts
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+      - name: Browser for the smoke test
+        run: npm install --no-save --no-audit --no-fund playwright@1.58.2 && npx playwright install --with-deps chromium
+      - name: Smoke test (open, edit, save and reopen a file in each editor)
+        run: node scripts/smoke.mjs
+
+  # The desktop app's shell (apps/desktop): typecheck and unit tests, without
+  # Electron's binary (no window is opened). Building and running the app
+  # itself is described in apps/desktop/README.md.
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        working-directory: apps/desktop
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Typecheck and test
+        run: npm test
+        working-directory: apps/desktop
+[exit 0]
+
+Cache npm và Chromium riêng trong /tmp.
+
+$ npm ci --no-audit --no-fund
+npm warn deprecated sliced@1.0.1: Unsupported
+
+added 628 packages in 2m
+[exit 0]
+
+$ node scripts/third-party-notices.mjs --check
+THIRD_PARTY_NOTICES.md: 399 packages, 12 font licenses
+[exit 0]
+
+$ npm run fonts
+
+> fonts
+> node scripts/fetch-office-fonts.mjs
+
+office fonts: 325 written, 0 already here, 0 failed (the faces loaded up front) -> /home/cuongdo/MROffice/MROffice-acceptance/apps/playground/public/fonts/office
+[exit 0]
+
+$ env NODE_OPTIONS=--max-old-space-size=8192 npm run build
+
+> build
+> npm run build -w @mrnote/playground
+
+
+> @mrnote/playground@0.1.0 build
+> node --max-old-space-size=8192 ../../node_modules/vite/bin/vite.js build
+
+vite v8.1.5 building client environment for production...
+
+transforming...
+warn - You have enabled experimental features: optimizeUniversalDefaults
+warn - Experimental features in Tailwind CSS are not covered by semver, may introduce breaking changes, and can change at any time.
+
+/textures/notebook-leather-grain.webp referenced in /textures/notebook-leather-grain.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/textures/label-paper.webp referenced in /textures/label-paper.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/textures/bookcloth-weave.webp referenced in /textures/bookcloth-weave.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/textures/kraft-fibre.webp referenced in /textures/kraft-fibre.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/textures/composition-marble.webp referenced in /textures/composition-marble.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/rain.webp referenced in /covers/moving/rain.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/fireflies.webp referenced in /covers/moving/fireflies.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/snowfall.webp referenced in /covers/moving/snowfall.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/blossom.webp referenced in /covers/moving/blossom.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/inkwash.webp referenced in /covers/moving/inkwash.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/koi.webp referenced in /covers/moving/koi.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/borealis.webp referenced in /covers/moving/borealis.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/tide.webp referenced in /covers/moving/tide.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/borealis.stars.webp referenced in /covers/moving/borealis.stars.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/nebula-galaxy.webp referenced in /covers/moving/nebula-galaxy.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/nebula-galaxy.stars.webp referenced in /covers/moving/nebula-galaxy.stars.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/koi-kohaku.webp referenced in /covers/moving/koi-kohaku.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/covers/moving/koi-gold.webp referenced in /covers/moving/koi-gold.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:resolve-builtin:get-environment (44%)
+  - vite:css (19%)
+  - vite:asset (18%)
+  - vite:build-import-analysis (9%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:resolve-builtin:get-environment (38%)
+  - vite:worker (18%)
+  - vite:build-import-analysis (18%)
+  - vite:css (15%)
+  - vite:css-post (9%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:resolve-builtin:get-environment (38%)
+  - vite:css-post (20%)
+  - vite:css (16%)
+  - vite:build-html (10%)
+  - vite:asset (8%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:terser (24%)
+  - vite:css-post (23%)
+  - vite:resolve-builtin:get-environment (19%)
+  - vite:worker (12%)
+  - vite:css (11%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:terser (25%)
+  - vite:css-post (24%)
+  - vite:resolve-builtin:get-environment (19%)
+  - vite:worker (12%)
+  - vite:css (11%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:worker (31%)
+  - vite:terser (23%)
+  - vite:resolve-builtin:get-environment (17%)
+  - vite:css (10%)
+  - vite:css-post (8%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:worker (26%)
+  - vite:terser (24%)
+  - vite:resolve-builtin:get-environment (19%)
+  - vite:css (10%)
+  - vite:worker-import-meta-url (7%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:css-post (55%)
+  - vite:asset (24%)
+  - vite:build-import-analysis (10%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:css-post (52%)
+  - vite:asset (23%)
+  - vite:build-import-analysis (10%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:resolve-builtin:get-environment (30%)
+  - vite:css-post (20%)
+  - vite:build-import-analysis (12%)
+  - vite:asset-import-meta-url (11%)
+  - vite:asset (9%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:worker (35%)
+  - vite:asset (21%)
+  - vite:build-import-analysis (20%)
+  - vite:css-post (20%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:asset (39%)
+  - vite:build-import-analysis (22%)
+  - vite:terser (14%)
+  - vite:css-post (13%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:asset-import-meta-url (30%)
+  - vite:css-post (23%)
+  - vite:asset (14%)
+  - vite:css (10%)
+  - vite:worker (8%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:asset-import-meta-url (41%)
+  - vite:resolve-builtin:get-environment (21%)
+  - vite:css (16%)
+  - vite:worker (12%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:asset-import-meta-url (29%)
+  - vite:css-post (23%)
+  - vite:worker (15%)
+  - vite:asset (14%)
+  - vite:build-import-analysis (9%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+
+warn - The class `data-[state=closed]:duration-[110ms]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=closed&rsqb;:duration-[110ms]` to silence this warning.
+
+warn - The class `data-[state=closed]:duration-[160ms]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=closed&rsqb;:duration-[160ms]` to silence this warning.
+
+warn - The class `data-[state=closed]:ease-[cubic-bezier(0.4,0,1,1)]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=closed&rsqb;:ease-[cubic-bezier(0.4,0,1,1)]` to silence this warning.
+
+warn - The class `data-[state=open]:duration-[220ms]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=open&rsqb;:duration-[220ms]` to silence this warning.
+
+warn - The class `data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=open&rsqb;:ease-[cubic-bezier(0.22,1,0.36,1)]` to silence this warning.
+
+/fonts/office/roboto/400-symbols.woff2 referenced in /fonts/office/roboto/400-symbols.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/content-stream-transaction.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/native-text-object-delete.ts, ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/engine/adapters/mrai-native.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/byte-restore-history.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/content-append-transaction.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/invisible-text-rule.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts, ..., dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/predefined-cmap.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts, dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/content-stream-transaction.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/native-text-object-delete.ts, ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/engine/adapters/mrai-native.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/byte-restore-history.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/content-append-transaction.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/invisible-text-rule.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts, ..., dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/source-text-box-proof.ts, ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/engine/adapters/mrai-native.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/invisible-text-rule.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/paragraph-properties-transaction.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/text-decoration.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/text-group-move.ts, ..., dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/predefined-cmap.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts, dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/byte-restore-history.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/native-font-extension-text-edit.ts, ../../packages/pdf/src/web/lib/pdf/native-planners.worker.ts, dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/source-text-box-proof.ts, ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/engine/adapters/mrai-native.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/invisible-text-rule.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/paragraph-properties-transaction.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/text-decoration.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/text-group-move.ts, ..., dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/native-text-edit-preparation.worker.ts, ../../packages/pdf/src/web/lib/pdf/source-text-box-proof.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/native-planners.worker.ts, dynamic import will not move module into another chunk.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/engine/native/byte-restore-history.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/engine/native/list-text-fidelity.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/native-font-extension-text-edit.ts, ../../packages/pdf/src/web/lib/pdf/native-planners.worker.ts, dynamic import will not move module into another chunk.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:worker (57%)
+  - vite:css-post (10%)
+  - vite:build-import-analysis (10%)
+  - vite:terser (10%)
+  - vite:asset (9%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/pdf/src/web/lib/pdf/source-text-fallback.ts is dynamically imported by ../../packages/pdf/src/web/lib/pdf/native-text-edit-preparation.worker.ts, ../../packages/pdf/src/web/lib/pdf/source-text-box-proof.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/native-planners.worker.ts, dynamic import will not move module into another chunk.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:css-post (51%)
+  - vite:worker (21%)
+  - vite:terser (8%)
+  - vite:build-import-analysis (8%)
+  - vite:asset (8%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../node_modules/pdf-lib/es/index.js is dynamically imported by ../../packages/core/src/web/lib/pdf/managed-note-source-identity.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/content-stream-transaction.ts but also statically imported by ../../packages/pdf/src/web/lib/pdf/encrypted-guard.ts, ../../packages/pdf/src/web/lib/pdf/engine/native/font-extension-package.ts, ../../packages/pdf/src/web/lib/pdf/semantic-appearance-owner-inventory.ts, dynamic import will not move module into another chunk.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugin `vite:worker-import-meta-url`. See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+✓ 9714 modules transformed.
+rendering chunks...
+dist/assets/common-OF2KlW2v.js                                               0.67 kB
+dist/assets/rolldown-runtime-QTnfLwEv.js                                     0.69 kB
+dist/assets/common-Cp-mo6Ad2.js                                              0.86 kB
+dist/assets/common-DhbH4ZL2.js                                               0.88 kB
+dist/assets/common-BJWmtoSU2.js                                              0.88 kB
+dist/assets/common-wqbUuq2d.js                                               0.89 kB
+dist/assets/common-BGc_nctl2.js                                              0.93 kB
+dist/assets/common-D9ss_iAA.js                                               0.96 kB
+dist/assets/common-DWLHoh9A2.js                                              1.00 kB
+dist/assets/common-mtx4mH9V2.js                                              1.08 kB
+dist/assets/source-text-box-seals.worker-B4t0rmK-.js                         1.84 kB
+dist/index.html                                                              1.86 kB
+dist/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                                4.42 kB
+dist/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                               4.92 kB
+dist/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                               5.20 kB
+dist/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                               5.46 kB
+dist/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                                5.98 kB
+dist/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                                6.18 kB
+dist/assets/KaTeX_Size1-Regular-C195tn64.woff                                6.49 kB
+dist/assets/face-metrics.worker-BF1Zp4ER.js                                  6.66 kB
+dist/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2                         6.90 kB
+dist/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2                            6.91 kB
+dist/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                                 7.58 kB
+dist/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff                          7.65 kB
+dist/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff                             7.71 kB
+dist/assets/ruby-execution-worker-BjCzLBJC.js                                9.30 kB
+dist/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                              9.64 kB
+dist/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2                          10.34 kB
+dist/assets/KaTeX_Size4-Regular-DWFBv043.ttf                                10.36 kB
+dist/assets/KaTeX_Script-Regular-D5yQViql.woff                              10.58 kB
+dist/assets/reference-index.worker-BRSVbAv4.js                              10.83 kB
+dist/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                            11.31 kB
+dist/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                               11.34 kB
+dist/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                                11.50 kB
+dist/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2                           12.02 kB
+dist/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                             12.21 kB
+dist/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                                12.22 kB
+dist/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff                           12.31 kB
+dist/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf                          12.34 kB
+dist/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf                             12.36 kB
+dist/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff                             13.20 kB
+dist/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                                13.29 kB
+dist/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2                         13.56 kB
+dist/assets/source-appearance-session-C2eboTP_.js                           13.68 kB
+dist/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff                            14.11 kB
+dist/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                              14.40 kB
+dist/assets/transport-cpVLKkbq.js                                           14.73 kB
+dist/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff                          16.02 kB
+dist/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                            16.40 kB
+dist/assets/KaTeX_Math-Italic-t53AETM-.woff2                                16.44 kB
+dist/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                               16.64 kB
+dist/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                            16.78 kB
+dist/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                                16.98 kB
+dist/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff                             18.66 kB
+dist/assets/KaTeX_Math-Italic-DA0__PXp.woff                                 18.74 kB
+dist/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff                             19.41 kB
+dist/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf                            19.43 kB
+dist/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                              19.57 kB
+dist/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                                 19.58 kB
+dist/assets/KaTeX_Main-Italic-BMLOBm91.woff                                 19.67 kB
+dist/assets/Assistant-SemiBold-SCI4bEL9.woff2                               20.21 kB
+dist/assets/Assistant-Regular-DVxZuzxb.woff2                                20.23 kB
+dist/assets/Assistant-Medium-DrcxCXg3.woff2                                 20.32 kB
+dist/assets/Assistant-Bold-gm-uSS1B.woff2                                   20.38 kB
+dist/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf                             22.36 kB
+dist/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                               24.50 kB
+dist/assets/office-text-outline.worker-B_seq_C7.js                          25.26 kB
+dist/assets/KaTeX_Main-Bold-Cx986IdX.woff2                                  25.32 kB
+dist/assets/esm-BYLLlHKi.js                                                 25.85 kB
+dist/assets/KaTeX_Main-Regular-B22Nviop.woff2                               26.27 kB
+dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf                           27.55 kB
+dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                                28.07 kB
+dist/assets/dist-DuDsicpd.js                                                28.13 kB
+dist/assets/shell-language-worker-C1ipbBDu.js                               28.52 kB
+dist/assets/KaTeX_Main-Bold-Jm3AIy58.woff                                   29.91 kB
+dist/assets/KaTeX_Main-Regular-Dr94JaBh.woff                                30.77 kB
+dist/assets/shell-execution-worker-BNpdQuCx.js                              30.82 kB
+dist/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                              31.19 kB
+dist/assets/KaTeX_Math-Italic-flOr_0UB.ttf                                  31.30 kB
+dist/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                              32.96 kB
+dist/assets/pathkit-BCIxKsVj.js                                             33.33 kB
+dist/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                                 33.51 kB
+dist/assets/KaTeX_Main-Italic-3WenGoN9.ttf                                  33.58 kB
+dist/assets/KaTeX_Main-Bold-waoOVXN0.ttf                                    51.33 kB
+dist/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                                 53.58 kB
+dist/assets/filter-visibility.worker-DOcCvT_u.js                            55.76 kB
+dist/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                                  63.63 kB
+dist/assets/adobe-glyph-list-BftLIaVk.js                                    80.84 kB
+dist/assets/pathkit-TvCMI01v.wasm                                          324.29 kB
+dist/assets/pdf-CkGlnjRO.js                                                410.04 kB
+dist/assets/pdfjs-legacy-build-43jJGs8N.js                                 468.62 kB
+dist/assets/es-C48ejun3.js                                                 512.15 kB
+dist/assets/es-CaFO3TIu.js                                                 520.28 kB
+dist/assets/source-risk.worker-C2yrlpTr.js                                 546.85 kB
+dist/assets/semantic-appearance-inspection.worker-GsTZ_Cux.js              708.84 kB
+dist/assets/fontkit.es-DedVeuOk.js                                         756.63 kB
+dist/assets/fontkit.es-WThFcDjH.js                                         757.17 kB
+dist/assets/console-notebooks-BsesASlX2.js                               1,264.32 kB
+dist/assets/console-notebooks-CdBBnz1V2.js                               1,283.17 kB
+dist/assets/console-notebooks-C24Tz2fx.js                                1,361.60 kB
+dist/assets/console-notebooks-CWc6ayQ_2.js                               1,386.48 kB
+dist/assets/console-notebooks-Dp4Wl2Lb.js                                1,411.29 kB
+dist/assets/console-notebooks-Cw27IJNK2.js                               1,414.80 kB
+dist/assets/console-notebooks-FjTVsBrK.js                                1,425.14 kB
+dist/assets/console-notebooks-DpEttXbC.js                                1,428.40 kB
+dist/assets/console-notebooks-TI6RSqwi2.js                               1,488.06 kB
+dist/assets/console-notebooks-at-rZsol2.js                               1,587.48 kB
+dist/assets/native-text.worker-D14FPMN0.js                               2,018.57 kB
+dist/assets/ruby_stdlib-D01IUzQR.wasm                                   32,555.37 kB
+dist/assets/structured-document-D6wtfas0.css                                 0.07 kB
+dist/assets/office-math-text-replace-BQsKwlE7.css                            0.36 kB
+dist/assets/PdfTextEditor-BjWeR-HI.css                                       0.41 kB
+dist/assets/edit-in-2d-FlCY9pD2.css                                          0.49 kB
+dist/assets/useEditorSurfaceEditable-C76LURlF.css                            0.51 kB
+dist/assets/synchronizedScrolling-B-2OBe3C.css                               0.56 kB
+dist/assets/OfficeAllChartsDialog-c5vFi5WB.css                               0.75 kB
+dist/assets/pdfTaskPaneDock-BhPFiRLN.css                                     0.98 kB
+dist/assets/SpreadsheetRangePicker-Dd8UTTfV.css                              1.34 kB
+dist/assets/PresentationBackgroundPane-B-qG6ddP.css                          1.51 kB
+dist/assets/PresentationLinkDialog-DA-mzJdR.css                              1.58 kB
+dist/assets/DocumentChartWorkbookEditor-Dw8lzfQm.css                         1.67 kB
+dist/assets/scroll-follow-CdydJh9Z.css                                       1.87 kB
+dist/assets/OfficeIconGalleryDialog-CjjG--OV.css                             2.09 kB
+dist/assets/OfficeGlChart-DmgkpmPB.css                                       2.18 kB
+dist/assets/PresentationHomeShapeGallery-LS447WW0.css                        2.39 kB
+dist/assets/PointerContextMenu-Chev-dQ3.css                                  2.40 kB
+dist/assets/CodeChartBlock-Dw565VUZ.css                                      2.88 kB
+dist/assets/touch-mode-CEAJHLUu.css                                          2.93 kB
+dist/assets/houseIcons-B6wSMwNY.css                                          3.14 kB
+dist/assets/DocumentTabsDialog-BH6MmH89.css                                  3.29 kB
+dist/assets/officeSmartArtPlaceholders-DvEPLk2V.css                          3.35 kB
+dist/assets/OfficeShapeCatalogPanel-D4BMHuNe.css                             3.43 kB
+dist/assets/OfficeRibbonNumberField-Bgs07ATB.css                             3.45 kB
+dist/assets/OfficeTouchCommandBar-ercKBxq9.css                               4.03 kB
+dist/assets/PDFViewer-s5qrBUSy.css                                           4.87 kB
+dist/assets/OfficeColorPalettePanel-BoawPR98.css                             4.88 kB
+dist/assets/officeSemanticIcon-CYB5Lmog.css                                  5.01 kB
+dist/assets/oversized-import-cllaByXo.css                                    5.48 kB
+dist/assets/documentShapeExtension-CQekiZTF.css                              5.76 kB
+dist/assets/OfficeInkLassoSelection-rTn0rYEB.css                             5.80 kB
+dist/assets/RibbonValueCombobox-UQp2h63D.css                                 6.29 kB
+dist/assets/document-page-parts-DnahzL2g.css                                 6.76 kB
+dist/assets/upload-failure-WbRK_w4x.css                                      7.13 kB
+dist/assets/OfficeTaskPane-5ArEnipo.css                                      9.15 kB
+dist/assets/PageTypeArtwork-DB8T1RDf.css                                     9.29 kB
+dist/assets/OfficeWordArtStyleGallery-waDeo3uh.css                           9.33 kB
+dist/assets/OfficeSoftKeyboardLayer-nPkmAKa0.css                            11.21 kB
+dist/assets/DocumentImmersiveReader-CcEG26Fv.css                            12.36 kB
+dist/assets/PresentationWindow-CrsnQe1c.css                                 12.41 kB
+dist/assets/held-pictures-DoIbilSQ.css                                      12.66 kB
+dist/assets/PdfRibbonButton-DXtd6n28.css                                    13.02 kB
+dist/assets/OfficeDrawingSelection-CCfKs3WF.css                             14.01 kB
+dist/assets/NoteEditor-DPmublPp.css                                         14.69 kB
+dist/assets/OfficeFloatingMiniToolbar-D-TABwKv.css                          15.90 kB
+dist/assets/visualMathEditor-GJ6OkF_v.css                                   20.86 kB
+dist/assets/CupertinoRibbonMenu-L67bSACA.css                                23.40 kB
+dist/assets/editor-loading-state-zLrDzYmJ.css                               23.66 kB
+dist/assets/katex-DEcVZfaU.css                                              28.83 kB
+dist/assets/OfficePenPalette-D1VVXErp.css                                   29.11 kB
+dist/assets/OfficeCommentsPane-Cq8Pcmez.css                                 41.03 kB
+dist/assets/officeDialogChrome-C5vcuYj2.css                                 44.04 kB
+dist/assets/DocumentHomeRibbon-3dEX9Jho.css                                 61.55 kB
+dist/assets/OfficeHomeRibbon-CGMYpsBg.css                                   68.00 kB
+dist/assets/src-g1qBi_iu.css                                                75.78 kB
+dist/assets/SpreadsheetWindow-BiKF7dLR.css                                 119.48 kB
+dist/assets/PdfPageWindow-COEHw5FI.css                                     134.12 kB
+dist/assets/ExcalidrawWithStyles-C6U3jkAu.css                              142.12 kB
+dist/assets/presentation-window-shell-CUb53gqz.css                         142.58 kB
+dist/assets/DocumentChartWorkbookWindow-Ds0phfI2.css                       200.65 kB
+dist/assets/OfficeEditorActionRail-DursNd8L.css                            585.78 kB
+dist/assets/index-CH2qwVuX.css                                           1,841.56 kB
+dist/assets/default-DB4ZMZxa.js                                              0.02 kB
+dist/assets/ar-BHSok4_T.js                                                   0.03 kB
+dist/assets/ar-D7SazUnw.js                                                   0.03 kB
+dist/assets/az-BHSok4_T.js                                                   0.03 kB
+dist/assets/az-D7SazUnw.js                                                   0.03 kB
+dist/assets/be-BHSok4_T.js                                                   0.03 kB
+dist/assets/be-D7SazUnw.js                                                   0.03 kB
+dist/assets/bg-BHSok4_T.js                                                   0.03 kB
+dist/assets/bg-D7SazUnw.js                                                   0.03 kB
+dist/assets/ca-BHSok4_T.js                                                   0.03 kB
+dist/assets/ca-D7SazUnw.js                                                   0.03 kB
+dist/assets/cs-BHSok4_T.js                                                   0.03 kB
+dist/assets/cs-D7SazUnw.js                                                   0.03 kB
+dist/assets/da-BHSok4_T.js                                                   0.03 kB
+dist/assets/da-D7SazUnw.js                                                   0.03 kB
+dist/assets/de-BHSok4_T.js                                                   0.03 kB
+dist/assets/de-D7SazUnw.js                                                   0.03 kB
+dist/assets/el-BHSok4_T.js                                                   0.03 kB
+dist/assets/el-D7SazUnw.js                                                   0.03 kB
+dist/assets/en-BHSok4_T.js                                                   0.03 kB
+dist/assets/en-D7SazUnw.js                                                   0.03 kB
+dist/assets/es-BHSok4_T.js                                                   0.03 kB
+dist/assets/es-D7SazUnw.js                                                   0.03 kB
+dist/assets/eu-BHSok4_T.js                                                   0.03 kB
+dist/assets/eu-D7SazUnw.js                                                   0.03 kB
+dist/assets/fi-BHSok4_T.js                                                   0.03 kB
+dist/assets/fi-D7SazUnw.js                                                   0.03 kB
+dist/assets/fr-BHSok4_T.js                                                   0.03 kB
+dist/assets/fr-D7SazUnw.js                                                   0.03 kB
+dist/assets/gl-BHSok4_T.js                                                   0.03 kB
+dist/assets/gl-D7SazUnw.js                                                   0.03 kB
+dist/assets/he-BHSok4_T.js                                                   0.03 kB
+dist/assets/he-D7SazUnw.js                                                   0.03 kB
+dist/assets/hr-BHSok4_T.js                                                   0.03 kB
+dist/assets/hr-D7SazUnw.js                                                   0.03 kB
+dist/assets/hu-BHSok4_T.js                                                   0.03 kB
+dist/assets/hu-D7SazUnw.js                                                   0.03 kB
+dist/assets/hy-BHSok4_T.js                                                   0.03 kB
+dist/assets/hy-D7SazUnw.js                                                   0.03 kB
+dist/assets/id-BHSok4_T.js                                                   0.03 kB
+dist/assets/id-D7SazUnw.js                                                   0.03 kB
+dist/assets/it-BHSok4_T.js                                                   0.03 kB
+dist/assets/it-D7SazUnw.js                                                   0.03 kB
+dist/assets/ja-BHSok4_T.js                                                   0.03 kB
+dist/assets/ja-D7SazUnw.js                                                   0.03 kB
+dist/assets/ko-BHSok4_T.js                                                   0.03 kB
+dist/assets/ko-D7SazUnw.js                                                   0.03 kB
+dist/assets/lo-BHSok4_T.js                                                   0.03 kB
+dist/assets/lo-D7SazUnw.js                                                   0.03 kB
+dist/assets/lv-BHSok4_T.js                                                   0.03 kB
+dist/assets/lv-D7SazUnw.js                                                   0.03 kB
+dist/assets/ms-BHSok4_T.js                                                   0.03 kB
+dist/assets/ms-D7SazUnw.js                                                   0.03 kB
+dist/assets/nl-BHSok4_T.js                                                   0.03 kB
+dist/assets/nl-D7SazUnw.js                                                   0.03 kB
+dist/assets/no-BHSok4_T.js                                                   0.03 kB
+dist/assets/no-D7SazUnw.js                                                   0.03 kB
+dist/assets/pl-BHSok4_T.js                                                   0.03 kB
+dist/assets/pl-D7SazUnw.js                                                   0.03 kB
+dist/assets/pt-BR-BHSok4_T.js                                                0.03 kB
+dist/assets/pt-BR-D7SazUnw.js                                                0.03 kB
+dist/assets/pt-PT-BHSok4_T.js                                                0.03 kB
+dist/assets/pt-PT-D7SazUnw.js                                                0.03 kB
+dist/assets/ro-BHSok4_T.js                                                   0.03 kB
+dist/assets/ro-D7SazUnw.js                                                   0.03 kB
+dist/assets/ru-BHSok4_T.js                                                   0.03 kB
+dist/assets/ru-D7SazUnw.js                                                   0.03 kB
+dist/assets/si-BHSok4_T.js                                                   0.03 kB
+dist/assets/si-D7SazUnw.js                                                   0.03 kB
+dist/assets/sk-BHSok4_T.js                                                   0.03 kB
+dist/assets/sk-D7SazUnw.js                                                   0.03 kB
+dist/assets/sl-BHSok4_T.js                                                   0.03 kB
+dist/assets/sl-D7SazUnw.js                                                   0.03 kB
+dist/assets/sq-BHSok4_T.js                                                   0.03 kB
+dist/assets/sq-D7SazUnw.js                                                   0.03 kB
+dist/assets/sv-BHSok4_T.js                                                   0.03 kB
+dist/assets/sv-D7SazUnw.js                                                   0.03 kB
+dist/assets/th-BHSok4_T.js                                                   0.03 kB
+dist/assets/th-D7SazUnw.js                                                   0.03 kB
+dist/assets/tr-BHSok4_T.js                                                   0.03 kB
+dist/assets/tr-D7SazUnw.js                                                   0.03 kB
+dist/assets/uk-BHSok4_T.js                                                   0.03 kB
+dist/assets/uk-D7SazUnw.js                                                   0.03 kB
+dist/assets/ur-BHSok4_T.js                                                   0.03 kB
+dist/assets/ur-D7SazUnw.js                                                   0.03 kB
+dist/assets/vi-BHSok4_T.js                                                   0.03 kB
+dist/assets/vi-D7SazUnw.js                                                   0.03 kB
+dist/assets/zh-BHSok4_T.js                                                   0.03 kB
+dist/assets/zh-D7SazUnw.js                                                   0.03 kB
+dist/assets/zh-TW-BHSok4_T.js                                                0.03 kB
+dist/assets/zh-TW-D7SazUnw.js                                                0.03 kB
+dist/assets/officeSemanticIcon.module-B7aHKiA4.js                            0.04 kB
+dist/assets/page-key-guard-CM8bVe6U.js                                       0.05 kB
+dist/assets/function-descriptions-ar-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-az-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-be-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-bg-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-ca-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-cs-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-da-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-de-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-el-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-es-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-eu-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-fi-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-fr-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-gl-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-he-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-hr-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-hu-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-hy-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-id-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-it-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-ja-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-ko-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-lo-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-lv-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-ms-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-nl-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-no-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-pl-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-pt-BR-Cjof_CDu.js                          0.06 kB
+dist/assets/function-descriptions-pt-PT-Cjof_CDu.js                          0.06 kB
+dist/assets/function-descriptions-ro-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-ru-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-si-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-sk-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-sl-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-sq-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-sr-Cyrl-Cjof_CDu.js                        0.06 kB
+dist/assets/function-descriptions-sr-Latn-Cjof_CDu.js                        0.06 kB
+dist/assets/function-descriptions-sv-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-th-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-tr-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-uk-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-ur-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-vi-Cjof_CDu.js                             0.06 kB
+dist/assets/function-descriptions-zh-TW-Cjof_CDu.js                          0.06 kB
+dist/assets/function-descriptions-zh-B076RT0A.js                             0.06 kB
+dist/assets/ExcalidrawWithStyles-4RhnI7nu.js                                 0.07 kB
+dist/assets/ime-composition-B0qXpTVo.js                                      0.07 kB
+dist/assets/m4c7b57549b-D10BZrk2.js                                          0.09 kB
+dist/assets/api-stream-sHOEB_UB.js                                           0.09 kB
+dist/assets/env-DpQotUrb.js                                                  0.09 kB
+dist/assets/mc2523d29ba-_-28kjd8.js                                          0.10 kB
+dist/assets/usePageLocate-DLKpscoy.js                                        0.10 kB
+dist/assets/channel-LmIofdPN.js                                              0.11 kB
+dist/assets/pie-WAS4IAKB-CnPKaBaN.js                                         0.11 kB
+dist/assets/info-A6RAGUB7-BZV44TW1.js                                        0.11 kB
+dist/assets/radar-RG4KPBEZ-Dqx79rlE.js                                       0.11 kB
+dist/assets/packet-AYTQ26CC-Cw5JteoC.js                                      0.12 kB
+dist/assets/cynefin-OW5HDTMX-Dy2ZNO0g.js                                     0.12 kB
+dist/assets/treemap-WGGIJYW6-5hDYDC6e.js                                     0.12 kB
+dist/assets/wardley-WFR3VGLG-CWb_ROLo.js                                     0.12 kB
+dist/assets/gitGraph-4MIJSDKK-1PxNX92k.js                                    0.12 kB
+dist/assets/railroad-74A4TZTK-BkDQqaz7.js                                    0.12 kB
+dist/assets/treeView-Q6P3EWNA-CiZNqz_z.js                                    0.12 kB
+dist/assets/study-sdk-Dn6UEUMn.js                                            0.12 kB
+dist/assets/railroad-peg-WCYAUIDC-qO23KZap.js                                0.12 kB
+dist/assets/LocalFilePreviewLayer-By3bSqPw.js                                0.12 kB
+dist/assets/architecture-7GRP2DOG-C37y6gLW.js                                0.12 kB
+dist/assets/railroad-abnf-HS5TGJTU-kgqWL-Ba.js                               0.12 kB
+dist/assets/railroad-ebnf-LZEXJU2U-GspfOzjs.js                               0.12 kB
+dist/assets/eventmodeling-NTZA5JFV-uFnlWNGc.js                               0.12 kB
+dist/assets/WindowContentFallback-CnvG_nbW.js                                0.12 kB
+dist/assets/m795d7b4de9-B5ZuDkGM.js                                          0.13 kB
+dist/assets/percentages-BXMCSKIN-B6sdRC37.js                                 0.13 kB
+dist/assets/mffac877679-BnR-vthc.js                                          0.14 kB
+dist/assets/pdf-lib-pacing-BiEZm0j8.js                                       0.14 kB
+dist/assets/image-GAAHSSAO-CpMDL2c6.js                                       0.14 kB
+dist/assets/chunk-Y2CYZVJY-DsF7k-Jl.js                                       0.15 kB
+dist/assets/auth-state---Y52yiB.js                                           0.16 kB
+dist/assets/OfficeRibbonNumberField.module-DrMxJ2Gg.js                       0.16 kB
+dist/assets/m4f1373b01f-BtDKgu13.js                                          0.18 kB
+dist/assets/subset-shared.chunk-CCxjxb7D.js                                  0.18 kB
+dist/assets/mac-platform-CsEAUOtF.js                                         0.18 kB
+dist/assets/md08b8ed6f7-DTNsWkDl.js                                          0.18 kB
+dist/assets/chunk-2Q5K7J3B-C1jixKkw.js                                       0.19 kB
+dist/assets/chunk-JWPE2WC7-DVXcaiue.js                                       0.22 kB
+dist/assets/chevron-right-DByHqKyl.js                                        0.24 kB
+dist/assets/source-risk-ahead-CcZzKVGv.js                                    0.25 kB
+dist/assets/office-units-DP96KyCp.js                                         0.26 kB
+dist/assets/chunk-XXDRQBXY-JJXWark9.js                                       0.26 kB
+dist/assets/desktop-classic-DRGfpLrs.js                                      0.26 kB
+dist/assets/documentValueInput-yfmibiHs.js                                   0.30 kB
+dist/assets/cookie-B5QMOsx2.js                                               0.32 kB
+dist/assets/chunk-CLGD4ZFX-CQUh9QlL.js                                       0.32 kB
+dist/assets/stable-inner-html-3lz1L1cP.js                                    0.33 kB
+dist/assets/pdfjs-asset-urls-Bybki3ox.js                                     0.35 kB
+dist/assets/chunk-5VM5RSS4-ZNzvKenW.js                                       0.36 kB
+dist/assets/subset-worker.chunk-C7PizKXR.js                                  0.36 kB
+dist/assets/layout-probe-root-Cy3VNsPK.js                                    0.38 kB
+dist/assets/modal-dialog-BlUgGWkR.js                                         0.39 kB
+dist/assets/film-4lx1RAmT.js                                                 0.40 kB
+dist/assets/dynamic-Ba_jQ5mZ.js                                              0.41 kB
+dist/assets/jsx-runtime-DKdBMi_L.js                                          0.43 kB
+dist/assets/DocumentDialogIcon-DyuMdzwe.js                                   0.44 kB
+dist/assets/file-open-7c801643-DZtJT5zp.js                                   0.44 kB
+dist/assets/CodeChartBlock.module-D55pRss5.js                                0.44 kB
+dist/assets/chunk-UY3FDG6J-DHD-4eXF.js                                       0.45 kB
+dist/assets/chunk-I5DQTOEV-Dcwirj_w.js                                       0.45 kB
+dist/assets/chunk-5V3GS4D5-C1iY134n.js                                       0.46 kB
+dist/assets/chunk-KI3K4JFJ-v5_17D28.js                                       0.46 kB
+dist/assets/chunk-6TQVIW2G-CakkaKNk.js                                       0.46 kB
+dist/assets/chunk-ICYGCRZG-BJAGKQA9.js                                       0.50 kB
+dist/assets/officeRibbonCommandGate-FDFMe_Uc.js                              0.50 kB
+dist/assets/latin1-EAZxzCsU.js                                               0.52 kB
+dist/assets/file-open-002ab408-BHUWm0Sh.js                                   0.52 kB
+dist/assets/onlyoffice-frame-BAdFVfQh.js                                     0.54 kB
+dist/assets/double-tap-CBmZm6wf.js                                           0.56 kB
+dist/assets/random-uuid-DeoPlJQN.js                                          0.56 kB
+dist/assets/quiet-callback-CJjc7UbQ.js                                       0.56 kB
+dist/assets/chunk-POPQ4Y6H-XMmscKoy.js                                       0.58 kB
+dist/assets/directory-open-01563666-D4xXyWb_.js                              0.58 kB
+dist/assets/document-direction-Bn7ClQ1A.js                                   0.58 kB
+dist/assets/flowDiagram-HODETNUW-CmbNlrV2.js                                 0.58 kB
+dist/assets/chunk-SRAX5OIU-Bpn6XoyU.js                                       0.59 kB
+dist/assets/document-url-rules-dJxsVZ4A.js                                   0.59 kB
+dist/assets/chunk-3Z5EZCMW-DiR4QWP9.js                                       0.60 kB
+dist/assets/notebook-events-XRjN4R2f.js                                      0.61 kB
+dist/assets/draft-commit-on-leave-CKfNYqCZ.js                                0.62 kB
+dist/assets/presentation-legacy-chart-grid-UyCccip_.js                       0.63 kB
+dist/assets/chunk-Z3N5DIM6-D9TMVU7m.js                                       0.64 kB
+dist/assets/encrypted-guard-BU5gpmUf.js                                      0.66 kB
+dist/assets/infoDiagram-27XIBGKW-BbOwFpSA.js                                 0.66 kB
+dist/assets/common-OF2KlW2v2.js                                              0.67 kB
+dist/assets/portal-host-CAHJdfRv.js                                          0.67 kB
+dist/assets/document-chart-picture-CnM8twCi.js                               0.67 kB
+dist/assets/office-object-nudge-DqbVl5P2.js                                  0.68 kB
+dist/assets/common-BdThdNJo.js                                               0.68 kB
+dist/assets/file-save-3189631c-CO9S4HFW.js                                   0.69 kB
+dist/assets/office-drawn-shape-outline-B0xZr_4F.js                           0.69 kB
+dist/assets/localized-names-Cl6ZPVJJ.js                                      0.69 kB
+dist/assets/underlineStyles-BHOQ4O9R.js                                      0.71 kB
+dist/assets/security-D-3rMQ9G.js                                             0.73 kB
+dist/assets/common-CmdFVt1R.js                                               0.73 kB
+dist/assets/document-word-at-C-m6crYg.js                                     0.74 kB
+dist/assets/classDiagram-ZZMXUADV-D83nIrBM.js                                0.75 kB
+dist/assets/classDiagram-v2-VYDZK3BY-D83nIrBM.js                             0.75 kB
+dist/assets/stateDiagram-v2-MP3YSRHH-DSYNQZ4h.js                             0.75 kB
+dist/assets/native-synthetic-style-CVViAThS.js                               0.76 kB
+dist/assets/study-upload-DMqkBLnz.js                                         0.77 kB
+dist/assets/common-CSZCki_a.js                                               0.78 kB
+dist/assets/document-html-envelope-rsJ2AbHr.js                               0.79 kB
+dist/assets/chunk-XHIXRSVI-DRL0dwtI.js                                       0.83 kB
+dist/assets/session-access-DPmXd8mn.js                                       0.84 kB
+dist/assets/swimlanesDiagram-VR7AAH4N-DvOzCjhe.js                            0.84 kB
+dist/assets/file-save-745eba88-Bwdfz6OZ.js                                   0.85 kB
+dist/assets/common-ZpSv6pug.js                                               0.85 kB
+dist/assets/common-Cp-mo6Ad.js                                               0.86 kB
+dist/assets/document-size-limits-Nl2p62pT.js                                 0.86 kB
+dist/assets/common-HPg353wI.js                                               0.86 kB
+dist/assets/common-XRdNG-0j.js                                               0.86 kB
+dist/assets/tabMeasureMark-DF3laicU.js                                       0.86 kB
+dist/assets/sizeCapture-INFHLROL-B0uUizjq.js                                 0.87 kB
+dist/assets/common-Ce3CHCT92.js                                              0.88 kB
+dist/assets/common-Dw6tBhD-.js                                               0.88 kB
+dist/assets/common-DhbH4ZL22.js                                              0.88 kB
+dist/assets/common-BJWmtoSU.js                                               0.88 kB
+dist/assets/common-DaxbVo-2.js                                               0.88 kB
+dist/assets/common-wqbUuq2d2.js                                              0.89 kB
+dist/assets/chunk-6AZGARVD-_0gi5QUW.js                                       0.90 kB
+dist/assets/common-DS7jtofg.js                                               0.90 kB
+dist/assets/en-B4ZKOASM-Boax1qIS.js                                          0.90 kB
+dist/assets/common-CTh_szwJ2.js                                              0.91 kB
+dist/assets/common-Klsqv6JU2.js                                              0.91 kB
+dist/assets/page-writable-DXKK8Stt.js                                        0.91 kB
+dist/assets/common-CGmgh7zH.js                                               0.91 kB
+dist/assets/src-exY75Us4.js                                                  0.92 kB
+dist/assets/common-tLGSB6tj.js                                               0.92 kB
+dist/assets/chunk-IH6LHLGP-BN2I9ljI.js                                       0.92 kB
+dist/assets/common-DJ0FKgfr2.js                                              0.92 kB
+dist/assets/common-fypv11zF.js                                               0.92 kB
+dist/assets/first-slide-painted-CbZOxHSs.js                                  0.92 kB
+dist/assets/common-BGc_nctl.js                                               0.93 kB
+dist/assets/common-DptNYtQ4.js                                               0.93 kB
+dist/assets/common-Bg6T2Sia.js                                               0.93 kB
+dist/assets/common-C3AItiA3.js                                               0.94 kB
+dist/assets/common-BY-lhVp8.js                                               0.94 kB
+dist/assets/common-DF7RtuHs2.js                                              0.94 kB
+dist/assets/common-BNjf0yDE.js                                               0.95 kB
+dist/assets/common--nAevsfg.js                                               0.95 kB
+dist/assets/common-D9ss_iAA2.js                                              0.96 kB
+dist/assets/desktop-ondemand-CzhTDa8o.js                                     0.98 kB
+dist/assets/common-CGQAdAQU.js                                               0.98 kB
+dist/assets/common-QLMjmbBk.js                                               0.99 kB
+dist/assets/common-DWLHoh9A.js                                               1.00 kB
+dist/assets/PresentationMasterRenameDialog-bqzVD2tS.js                       1.00 kB
+dist/assets/WindowManager-DuOKLm2A.js                                        1.01 kB
+dist/assets/common-c5asxCes.js                                               1.01 kB
+dist/assets/OfficeTaskPaneDockSlot-CGqIEa_K.js                               1.02 kB
+dist/assets/presentation-text-decoration-DkzzYjfN.js                         1.03 kB
+dist/assets/pageImportProjectionBudget-0can3YwK.js                           1.03 kB
+dist/assets/chunk-OUJLGHUK-FHDQe81Z.js                                       1.04 kB
+dist/assets/chunk-747NJXEK-pfB9pTl1.js                                       1.06 kB
+dist/assets/window-constants-DCc3Lc5g.js                                     1.07 kB
+dist/assets/common-C0M7iSC_2.js                                              1.08 kB
+dist/assets/rolldown-runtime-aKtaBQYM.js                                     1.08 kB
+dist/assets/common-mtx4mH9V.js                                               1.08 kB
+dist/assets/triangle-alert-Cyu0y_Nh.js                                       1.10 kB
+dist/assets/theme-ZTPJWb8f.js                                                1.11 kB
+dist/assets/chunk-2ZTRR5NV-NvRGlFrK.js                                       1.13 kB
+dist/assets/presentation-block-reads-Cbi1zC2e.js                             1.13 kB
+dist/assets/canvas-gesture-sF-0RzXX.js                                       1.15 kB
+dist/assets/PresentationOutlineImportDialog-VHHj-ujR.js                      1.15 kB
+dist/assets/common-DZnKL0S1.js                                               1.16 kB
+dist/assets/presentation-outline-view-BuhTMwjf.js                            1.16 kB
+dist/assets/common-DMNLOU9t2.js                                              1.17 kB
+dist/assets/toml-LvoKBwCs.js                                                 1.19 kB
+dist/assets/notebook-sdk-BnElVWgc.js                                         1.19 kB
+dist/assets/preload-helper-Czpn1I53.js                                       1.19 kB
+dist/assets/presentation-text-columns-BKmW3UOc.js                            1.20 kB
+dist/assets/transport-CO-x3VfD.js                                            1.21 kB
+dist/assets/inert-ghost-DFg4ulnc.js                                          1.22 kB
+dist/assets/createLucideIcon-C8PfSd7N.js                                     1.22 kB
+dist/assets/OfficeEquationInsertSplitButton-D_tICqks.js                      1.23 kB
+dist/assets/common-DAAeNMGG.js                                               1.23 kB
+dist/assets/common-CVK8xYqU.js                                               1.23 kB
+dist/assets/touch-mode-CbHWVM1-.js                                           1.26 kB
+dist/assets/common-DyHgmk2w.js                                               1.27 kB
+dist/assets/common-DMWLWzO3.js                                               1.29 kB
+dist/assets/transfer-store-BSmPVyq8.js                                       1.29 kB
+dist/assets/common-C_gyOxM-.js                                               1.30 kB
+dist/assets/common-DTTuzjCH.js                                               1.30 kB
+dist/assets/source-risk-store-BuAcv9Yu.js                                    1.31 kB
+dist/assets/comment-session-BNBIbLPL.js                                      1.31 kB
+dist/assets/common-C27Jzv9G2.js                                              1.32 kB
+dist/assets/common-rhbli1DO.js                                               1.38 kB
+dist/assets/chunk-GVQU2GXP-BzItLQV3.js                                       1.43 kB
+dist/assets/chunk-6K3QC6MW-3E45BuBF.js                                       1.46 kB
+dist/assets/w3c-keyname-BOAvb0qz.js                                          1.48 kB
+dist/assets/local-files-C3if47X3.js                                          1.50 kB
+dist/assets/directory-open-4ed118d0-1i309Asm.js                              1.51 kB
+dist/assets/RecoveredCopiesNotice-CQsXYbNp.js                                1.52 kB
+dist/assets/collab-state-CSM7cTzm.js                                         1.53 kB
+dist/assets/common-BpIxjB_w.js                                               1.53 kB
+dist/assets/common-DDDd9Hut.js                                               1.54 kB
+dist/assets/common-DbKXZ8pu2.js                                              1.56 kB
+dist/assets/src-D6U2k7-R.js                                                  1.64 kB
+dist/assets/window-chrome-styles-BVsjsCUq.js                                 1.65 kB
+dist/assets/with-selector-BtTOHqNz.js                                        1.66 kB
+dist/assets/chunk-6EIED4P4-BxkNo1Kd.js                                       1.67 kB
+dist/assets/bookmarks-Ce6aMyys.js                                            1.68 kB
+dist/assets/office-stroke-dash-Dx-AgSl0.js                                   1.69 kB
+dist/assets/railroadDiagram-O6MQD6OU-LZZf3Ha2.js                             1.71 kB
+dist/assets/hand-tool-CDCJouvJ.js                                            1.71 kB
+dist/assets/raster-encoders-CRhkH9TI.js                                      1.73 kB
+dist/assets/go-rust-formatter-BIvNy3Tl.js                                    1.76 kB
+dist/assets/preserved-slot-pictures-CuQBWF7x.js                              1.78 kB
+dist/assets/presentation-measurement-I32j-_N3.js                             1.79 kB
+dist/assets/OfficeSmartArtBevelFilter-B61fxaa3.js                            1.81 kB
+dist/assets/language-static-BrVL_L15.js                                      1.84 kB
+dist/assets/PresentationColumnsDialog-YS_gZI1L.js                            1.89 kB
+dist/assets/abnfDiagram-VCTEODGH-lHxIwDjV.js                                 1.89 kB
+dist/assets/language-metadata-BD91Izi9.js                                    1.93 kB
+dist/assets/chunk-P2QGCYS3-hPuRGNY4.js                                       1.94 kB
+dist/assets/principal-cache-key-CbEkga6V.js                                  1.95 kB
+dist/assets/chunk-F27PBJKO-Dg97QWMZ.js                                       1.97 kB
+dist/assets/SpreadsheetRangePicker-CEC0wdGR.js                               1.98 kB
+dist/assets/dist-Bvkygpmp.js                                                 1.98 kB
+dist/assets/pegDiagram-XKGWAZYB-XvQooxOB.js                                  2.05 kB
+dist/assets/officeFontSizeCatalog-T6cGWyWX.js                                2.09 kB
+dist/assets/chart-builtin-text-B0yUTJaM.js                                   2.10 kB
+dist/assets/ebnfDiagram-PWID7BFC-DZZi0Yhk.js                                 2.11 kB
+dist/assets/chartPrintSnapshot-CZvMtv2w.js                                   2.11 kB
+dist/assets/DocumentShapeThumb-DK6q2uTR.js                                   2.13 kB
+dist/assets/katex-render-Dwvxx_T3.js                                         2.18 kB
+dist/assets/office-picture-envelope-BNrYsM-1.js                              2.20 kB
+dist/assets/editor-keys-DIPx7uCp.js                                          2.22 kB
+dist/assets/catalog-BRZBoshd.js                                              2.23 kB
+dist/assets/wordDocumentSettings-C12PZATI.js                                 2.25 kB
+dist/assets/font-face-declarations-BnqH3tzd.js                               2.27 kB
+dist/assets/inert-CX-LgSe2.js                                                2.29 kB
+dist/assets/office-complex-scales-HtOM58MX.js                                2.37 kB
+dist/assets/shell-Du5Qg9im.js                                                2.44 kB
+dist/assets/workspace-mounts-BAp8AouV.js                                     2.52 kB
+dist/assets/pdfTaskPaneDock-DMYGLXiH.js                                      2.53 kB
+dist/assets/OfficeChartInsertGallery-s0SXwF2l.js                             2.54 kB
+dist/assets/office-encryption-BsEOU8y3.js                                    2.54 kB
+dist/assets/pointer-capability-CZA0Y2Y7.js                                   2.54 kB
+dist/assets/src-CuV4xiQr.js                                                  2.57 kB
+dist/assets/glide-geometry-CXmxPCs2.js                                       2.62 kB
+dist/assets/page-file-import-Dij_dh_q.js                                     2.64 kB
+dist/assets/office-color-palette-BKKtQ8WD.js                                 2.65 kB
+dist/assets/native-save-receipt--s9BwAe_.js                                  2.66 kB
+dist/assets/use-workspace-me-CnsTtw98.js                                     2.68 kB
+dist/assets/InkEffectStroke-YAMHVBxd.js                                      2.70 kB
+dist/assets/native-convert-model-Cl5cpvwA.js                                 2.72 kB
+dist/assets/desk-motion-O-Qz_kjj.js                                          2.74 kB
+dist/assets/src-ChfVjgpK.js                                                  2.77 kB
+dist/assets/docx-server-export-Dmbdbzi_.js                                   2.80 kB
+dist/assets/MermaidBlockCanvas-D8BWiXZF.js                                   2.82 kB
+dist/assets/css-zoom-DG1t2qmp.js                                             2.87 kB
+dist/assets/roundRect-D01gJrlt.js                                            2.87 kB
+dist/assets/data-table-Bo-wshdK.js                                           2.88 kB
+dist/assets/inline-image-source-BCB70BKs.js                                  2.95 kB
+dist/assets/r-DADKenSm.js                                                    3.00 kB
+dist/assets/presentation-office-graphic-file-nyenOQ0I.js                     3.00 kB
+dist/assets/presentation-chart-menu-Cy_0QuDx.js                              3.03 kB
+dist/assets/InkPresenceSvgLayer-DVkcFO6G.js                                  3.04 kB
+dist/assets/office-path-gradient-ByO-dm1U.js                                 3.06 kB
+dist/assets/stex-sDrdk2BW.js                                                 3.12 kB
+dist/assets/PresentationSmartArtTextPane-CmKQOPGz.js                         3.12 kB
+dist/assets/lua-CiA1ziua.js                                                  3.13 kB
+dist/assets/editor-apply-Dj6L5ODi.js                                         3.14 kB
+dist/assets/page-picture-objects-DJ9b4Y5H.js                                 3.16 kB
+dist/assets/PresentationReadingViewLayer-C4wUp_Ur.js                         3.24 kB
+dist/assets/worker-start-CFk0iYuV.js                                         3.24 kB
+dist/assets/form-appearance-storage-BuvU91Vs.js                              3.26 kB
+dist/assets/scene-DYKAnIEJ.js                                                3.28 kB
+dist/assets/languages-EbVudN2n.js                                            3.29 kB
+dist/assets/svg-to-png-DY2PTBTr.js                                           3.29 kB
+dist/assets/officeTypographyCatalog-waaKeBoo.js                              3.31 kB
+dist/assets/officeFontLineBox-ByDzFm6Z.js                                    3.32 kB
+dist/assets/office-theme-color-grid-Hjpa6_VK.js                              3.38 kB
+dist/assets/soft-keyboard-nXBTK-sK.js                                        3.38 kB
+dist/assets/office-float-anchor-edit-WfMBc10n.js                             3.39 kB
+dist/assets/PresentationCommentsPane-BJgsobEV.js                             3.48 kB
+dist/assets/fillable-pdf-5_g2RjEm.js                                         3.49 kB
+dist/assets/presentation-block-fx-DhITu4YN.js                                3.51 kB
+dist/assets/officeImportProjectionClient-CEz1hrdE.js                         3.53 kB
+dist/assets/presentation-bullet-library-C_H6Vw3v.js                          3.55 kB
+dist/assets/store-BD62DPXV.js                                                3.59 kB
+dist/assets/documentChartWorkbookCalculation-B__mGpFN.js                     3.61 kB
+dist/assets/officeContextMenuIcons-DO_cNFqK.js                               3.66 kB
+dist/assets/documentPictureCompression-C39501bk.js                           3.67 kB
+dist/assets/chunk-TLUHSLCS-DUNzeCFN.js                                       3.69 kB
+dist/assets/OfficeColorPalettePopover-BeeQyVkK.js                            3.71 kB
+dist/assets/documentChartHost-DOeXi8Y8.js                                    3.74 kB
+dist/assets/swift-DKB6_1j6.js                                                3.76 kB
+dist/assets/ErrorCheckPanel-CbFtL-UZ.js                                      3.89 kB
+dist/assets/office-text-outline-css-B99hVpbR.js                              4.03 kB
+dist/assets/useOfficePatternAnchor-CxgnaESh.js                               4.10 kB
+dist/assets/office-shape-catalog-BBGCWQSE.js                                 4.26 kB
+dist/assets/outline-3Qiw19Kx.js                                              4.28 kB
+dist/assets/diagram-Z3DM3KII-oZJOM7hy.js                                     4.29 kB
+dist/assets/OfficeIconGalleryDialog-DDpDP8IV.js                              4.30 kB
+dist/assets/predefined-cmap-CokKWdPy.js                                      4.33 kB
+dist/assets/PresentationHomeShapeGallery-DBTmSNeY.js                         4.35 kB
+dist/assets/document-tabstops-c0-oRoXP.js                                    4.36 kB
+dist/assets/ChartBlockV2Canvas-Cxh5tEgk.js                                   4.36 kB
+dist/assets/workbook-import-client-DZz3sXah.js                               4.42 kB
+dist/assets/pdf-native-wire-SQYKgV5D.js                                      4.44 kB
+dist/assets/OfficeRibbonNumberField-CeeUlurj.js                              4.46 kB
+dist/assets/documentLayout-Csox3e1q.js                                       4.51 kB
+dist/assets/drawing-likeness-DUmHXrRt.js                                     4.76 kB
+dist/assets/chart-hit-hYnvIsgq.js                                            4.79 kB
+dist/assets/PdfTextSettingsPane-K20zUgK-.js                                  4.94 kB
+dist/assets/officeFontFace-Deyob90k.js                                       4.95 kB
+dist/assets/pieDiagram-E7YTZNPT-CQv9FCys.js                                  5.01 kB
+dist/assets/chart-color-palettes-Y2eA4V_E.js                                 5.03 kB
+dist/assets/ink-pointer-policy-ConFoEyw.js                                   5.03 kB
+dist/assets/ruby-DsYpTuWg.js                                                 5.10 kB
+dist/assets/OfficeDialogShell-COUP-AyE.js                                    5.18 kB
+dist/assets/dist-B0S_D7uE.js                                                 5.26 kB
+dist/assets/chart-text-editing-CMDAL2Uf.js                                   5.38 kB
+dist/assets/presentation-image-file-6iR0JpdJ.js                              5.40 kB
+dist/assets/office-kerning-BbwXurky.js                                       5.40 kB
+dist/assets/background-work-BbJ2rgGt.js                                      5.49 kB
+dist/assets/rebase-Btm5k_EG.js                                               5.59 kB
+dist/assets/text-box-rect-BCNNw-VF.js                                        5.66 kB
+dist/assets/page-import-capabilities-DV0ncnX0.js                             5.68 kB
+dist/assets/face-index-DsrVlqj4.js                                           5.73 kB
+dist/assets/PdfReadOnlyPage-B_ng2pzR.js                                      5.83 kB
+dist/assets/chunk-PWAF6VOD-DlMd2lfx.js                                       5.83 kB
+dist/assets/diagram-UQ7AKVKN-C07deLf-.js                                     6.07 kB
+dist/assets/officeDialogChrome-ChXoX0ke.js                                   6.10 kB
+dist/assets/saved-page-hot-cache-BC9Tajje.js                                 6.34 kB
+dist/assets/policy-CvYacSfv.js                                               6.41 kB
+dist/assets/officeSmartArtPlaceholders-DWoi37hT.js                           6.44 kB
+dist/assets/synchronizedScrolling-BhQBb13O.js                                6.49 kB
+dist/assets/api-BtEJx1mC.js                                                  6.55 kB
+dist/assets/presentation-drag-CC4QNy9G.js                                    6.56 kB
+dist/assets/dialog-ClRGM3UU.js                                               6.67 kB
+dist/assets/mermaid-parser.core-CMVjPr6I.js                                  6.71 kB
+dist/assets/OfficeTaskPaneDockHost-BsMVBl5v.js                               6.71 kB
+dist/assets/vocabulary-CQi5-UIg.js                                           6.73 kB
+dist/assets/PresentationPresetShapePreview-3kGtcB9c.js                       6.92 kB
+dist/assets/DocumentIssueNotice-t7Y5M-A_.js                                  7.05 kB
+dist/assets/office-equation-letter-format-C_hH4ubl.js                        7.06 kB
+dist/assets/OfficeInkLassoSelection-D_COMdvN.js                              7.07 kB
+dist/assets/color-palette-yxTeTi_x.js                                        7.20 kB
+dist/assets/use-pinch-zoom-Daa7o_L6.js                                       7.28 kB
+dist/assets/office-math-text-replace-D_SSuDNq.js                             7.35 kB
+dist/assets/office-ink-hold-shape-DO5zTgTA.js                                7.37 kB
+dist/assets/pdfjs-runtime-JUrulnt9.js                                        7.43 kB
+dist/assets/PresentationLinkDialog-DapZYHq1.js                               7.48 kB
+dist/assets/react-Dvkprh6u.js                                                7.53 kB
+dist/assets/office-artistic-effects-CMTixfKJ.js                              7.54 kB
+dist/assets/OfficeChartFontDialog-B5ExzlYa.js                                7.60 kB
+dist/assets/dist-C1_DaPtx.js                                                 7.63 kB
+dist/assets/SpreadsheetFunctionDialogs-DdiDpdTf.js                           7.78 kB
+dist/assets/held-pictures-DVonFjBf.js                                        7.79 kB
+dist/assets/NoteWindow-BnzVflTB.js                                           7.87 kB
+dist/assets/DocumentEquationGalleryMenu-CinjakQK.js                          7.88 kB
+dist/assets/htmlDocument-BcOveRHi.js                                         7.90 kB
+dist/assets/chart-template-store-CrnijST5.js                                 7.92 kB
+dist/assets/pageSetup-D61wvq7F.js                                            7.98 kB
+dist/assets/chart-filters-C9mcVH5I.js                                        8.02 kB
+dist/assets/DocumentTabsDialog-DkTIgte7.js                                   8.03 kB
+dist/assets/chart-picture-sanitize-C6NvEbTR.js                               8.07 kB
+dist/assets/DocumentHomeRibbon.module-CHsGs1YB.js                            8.09 kB
+dist/assets/client-zXteG7Dw.js                                               8.13 kB
+dist/assets/diagram-S7CK7UJ4-H56YY21U.js                                     8.20 kB
+dist/assets/si-LK-N5RQ5JYF-BQNg_jHA.js                                       8.58 kB
+dist/assets/az-AZ-76LH7QW2-BanmmzZl.js                                       8.61 kB
+dist/assets/office-shape-paint-Cp3Vk3hu.js                                   8.61 kB
+dist/assets/chart-element-text-DpqHyznT.js                                   8.62 kB
+dist/assets/TableInsertPicker-CmdvylQX.js                                    8.65 kB
+dist/assets/presentation-slide-bg-C-Gccy4J.js                                8.69 kB
+dist/assets/textFromFile-Bk5ippaB.js                                         8.73 kB
+dist/assets/FormulaEvaluationDialog-CuqjAYiw.js                              8.83 kB
+dist/assets/zh-HK-E62DVLB3-By0weXcL.js                                       9.08 kB
+dist/assets/sourceUpload-Ch2Nrjp-.js                                         9.09 kB
+dist/assets/OfficeColorPalettePanel-B1KneKXi.js                              9.11 kB
+dist/assets/lib-Yg5w21Ul.js                                                  9.15 kB
+dist/assets/design-model-BXgFfHNy.js                                         9.30 kB
+dist/assets/run-output-workbench-CCiWgEvT.js                                 9.49 kB
+dist/assets/workbook-import-losses-CFAqzoB0.js                               9.52 kB
+dist/assets/chunk-L3NEJ4N5-BfIjX2gq.js                                       9.72 kB
+dist/assets/perl-CdEHsPfU.js                                                 9.75 kB
+dist/assets/page-adapter-CaAdILMw.js                                         9.78 kB
+dist/assets/cynefinDiagram-5FMLGOSQ-DQau_FB-.js                              9.91 kB
+dist/assets/comments-Ck4uqGfu.js                                            10.08 kB
+dist/assets/kk-KZ-P5N5QNE5-Dtb9_W_T.js                                      10.12 kB
+dist/assets/docxRootImportPlanner-Hd4X_VFF.js                               10.13 kB
+dist/assets/kaa-6HZHGXH3-HogrI5l2.js                                        10.17 kB
+dist/assets/download-file-BF6YZ5WA.js                                       10.36 kB
+dist/assets/chunk-2E4U76K2-B6rz0oaw.js                                      10.41 kB
+dist/assets/office-painted-caret-Cy1xtRlY.js                                10.43 kB
+dist/assets/stateDiagram-D77RDMKH-Bktub4xP.js                               10.61 kB
+dist/assets/diagram-VSXAHHWV-DLzke5rJ.js                                    10.67 kB
+dist/assets/waves-BlNU1TQP.js                                               10.70 kB
+dist/assets/dagre-GXQ25YYZ-Djqs6XwZ.js                                      10.97 kB
+dist/assets/OfficeShapeCatalogPanel-CXebi5A3.js                             11.04 kB
+dist/assets/office-float-anchor-Dc3sI0Vv.js                                 11.15 kB
+dist/assets/chart-limits.generated-DR5-YHrU.js                              11.38 kB
+dist/assets/dist-BBKvPDtJ.js                                                11.55 kB
+dist/assets/officeFormatPreview-B-MK6KYj.js                                 11.56 kB
+dist/assets/CupertinoRibbonMenu-CizLHyCr.js                                 11.67 kB
+dist/assets/PointerContextMenu-LFuPK63O.js                                  11.82 kB
+dist/assets/office-inactive-selection-C8wNycMY.js                           12.24 kB
+dist/assets/OfficeSmartArtInsertGallery-BUINmzCw.js                         12.38 kB
+dist/assets/lt-LT-XHIRWOB4-RPdyV_7p.js                                      12.50 kB
+dist/assets/footnotes-BE8VAp43.js                                           12.55 kB
+dist/assets/OfficeSmartArtTextPane--eZ6PBcV.js                              13.12 kB
+dist/assets/OfficePictureMenuIcon-D2NNduK5.js                               13.59 kB
+dist/assets/OfficeShapeTextField-BL7y4XzD.js                                13.67 kB
+dist/assets/object-drag-gesture-BrrTME21.js                                 13.70 kB
+dist/assets/PresentationBackgroundPane-CiQqYTtA.js                          13.78 kB
+dist/assets/vi-VN-M7AON7JQ--RTGQlaN.js                                      13.86 kB
+dist/assets/PageTypeArtwork-CCS8RQHe.js                                     14.24 kB
+dist/assets/da-DK-5WZEPLOC-CK6a5-PJ.js                                      14.41 kB
+dist/assets/desktop-app-DJrtHegr.js                                         15.20 kB
+dist/assets/chunk-75Z2AOVW-CqSct0XP.js                                      15.40 kB
+dist/assets/th-TH-HPSO5L25-DBFIAUWk.js                                      15.52 kB
+dist/assets/chunk-SVP7TREG-BEzEu_ty.js                                      15.65 kB
+dist/assets/chart-font-dialog-U7CRYvV2.js                                   15.71 kB
+dist/assets/DocumentInsertRibbonIcons-BcmvgOa2.js                           15.73 kB
+dist/assets/officeFontAssets-8KwQBdxX.js                                    15.83 kB
+dist/assets/presentation-window-shell.module-B-CUhNw-.js                    15.89 kB
+dist/assets/nn-NO-6E72VCQL-B6QB31N3.js                                      15.95 kB
+dist/assets/diagram-VX7I27RA-D4MJcI3M.js                                    16.28 kB
+dist/assets/source-text-fallback-DkHmSLQH.js                                16.38 kB
+dist/assets/editor-loading-state-CwVzOCIj.js                                16.39 kB
+dist/assets/office-ink-pens-Dyxzz8_3.js                                     16.48 kB
+dist/assets/dist-BKgLtpCT.js                                                16.64 kB
+dist/assets/nl-NL-IS3SIHDZ-pq4rexDX.js                                      16.73 kB
+dist/assets/DocumentChartWorkbookEditor-VzQQFUjH.js                         16.98 kB
+dist/assets/ishikawaDiagram-5VMMS53U-Be-hgdc9.js                            17.35 kB
+dist/assets/OfficeWordArtStyleGallery-sqamaHR6.js                           17.37 kB
+dist/assets/my-MM-5M5IBNSE-Q10JlVxz.js                                      17.57 kB
+dist/assets/hu-HU-A5ZG7DT2-8WL43IqI.js                                      18.08 kB
+dist/assets/list-text-fidelity-BHTE73oY.js                                  18.37 kB
+dist/assets/fi-FI-Z5N7JZ37-DuJtcsOn.js                                      18.40 kB
+dist/assets/kab-KAB-ZGHBKWFO-qODJe40j.js                                    18.78 kB
+dist/assets/zh-TW-RAJ6MFWO-DzD8u9Zq.js                                      18.99 kB
+dist/assets/zh-CN-LNUGB5OW-CtzyHHQM.js                                      19.05 kB
+dist/assets/office-text-paint-DRF6IBP2.js                                   19.13 kB
+dist/assets/lv-LV-5QDEKY6T-CeoJE7c3.js                                      19.14 kB
+dist/assets/dist-Drmla-ab2.js                                               19.31 kB
+dist/assets/gl-ES-HMX3MZ6V-BCLvpf87.js                                      19.39 kB
+dist/assets/tr-TR-DEFEU3FU-kfju4l2S.js                                      19.51 kB
+dist/assets/cs-CZ-2BRQDIVT-C5IttjGJ.js                                      19.52 kB
+dist/assets/pt-PT-UZXXM6DQ-DtVpJ-mM.js                                      19.65 kB
+dist/assets/id-ID-SAP4L64H-CVHsWB3W.js                                      19.68 kB
+dist/assets/ca-ES-6MX7JW3Y-Ce-mC8Le.js                                      19.79 kB
+dist/assets/oc-FR-POXYY2M6-CpSHziel.js                                      19.84 kB
+dist/assets/canvas-3d-OnFaP6Rl.js                                           19.86 kB
+dist/assets/office-picture-effects-D-QcEBPB.js                              20.10 kB
+dist/assets/nb-NO-T6EIAALU-Bd8wZusD.js                                      20.10 kB
+dist/assets/PresentationRibbonIcons-Bw_u0Dcb.js                             20.30 kB
+dist/assets/he-IL-6SHJWFNN-C7LtfbKa.js                                      20.32 kB
+dist/assets/kanban-definition-UXKFOSKX-BLv5Bmdk.js                          20.35 kB
+dist/assets/OfficeSoftKeyboardLayer-NvSxzZxI.js                             20.53 kB
+dist/assets/bg-BG-XCXSNQG7-CNoHpulr.js                                      20.76 kB
+dist/assets/office-chart-shape-paint-BatYQ0Qc.js                            20.93 kB
+dist/assets/d3-selection-BbQsU-FK.js                                        20.93 kB
+dist/assets/pt-BR-5N22H2LF-C6PhCoZM.js                                      21.04 kB
+dist/assets/eu-ES-A7QVB2H4-DQvZM2Ew.js                                      21.20 kB
+dist/assets/es-ES-U4NZUMDT-u-AjVvml.js                                      21.35 kB
+dist/assets/sl-SI-NN7IZMDC-DjSgCsh0.js                                      21.36 kB
+dist/assets/pdf-native-planners-ypkVJcra.js                                 21.45 kB
+dist/assets/sv-SE-XGPEYMSR-ZW1ZTkc6.js                                      21.51 kB
+dist/assets/clike-M4p3J5wY.js                                               21.95 kB
+dist/assets/RibbonValueCombobox-CLHmllKw.js                                 22.00 kB
+dist/assets/it-IT-JPQ66NNP-CGWJ-ggt.js                                      22.06 kB
+dist/assets/office-table-style-word-DFjfWmYK.js                             22.19 kB
+dist/assets/sk-SK-C5VTKIMK-DV-NI8B-.js                                      22.31 kB
+dist/assets/chunk-6U3AYISY-C6-Mtja1.js                                      22.44 kB
+dist/assets/pl-PL-T2D74RX3-qhaGLRNJ.js                                      22.50 kB
+dist/assets/catalog-7jKcl2OF.js                                             22.60 kB
+dist/assets/PresentationInsertRibbonTab-DOyTjcF-.js                         22.96 kB
+dist/assets/dist-JVKuOQPK.js                                                23.09 kB
+dist/assets/ro-RO-JPDTUUEW-BPyoL-x7.js                                      23.15 kB
+dist/assets/journeyDiagram-3NMN7TZE-B5CX640_.js                             23.21 kB
+dist/assets/useOfficeFileDrop-kms_jpxS.js                                   23.22 kB
+dist/assets/de-DE-XR44H4JA-Dj9_g0KR.js                                      23.34 kB
+dist/assets/ja-JP-DBVTYXUO-BQ52sVjV.js                                      23.40 kB
+dist/assets/fr-FR-RHASNOE6-C8c05zVc.js                                      23.45 kB
+dist/assets/mindmap-definition-YA3MSWOX-BBVQoUus.js                         23.49 kB
+dist/assets/bn-BD-2XOGV67Q-ClxPGgJn.js                                      23.60 kB
+dist/assets/ko-KR-MTYHY66A-DHnGxFiW.js                                      23.88 kB
+dist/assets/graphlib-DS17s2tU.js                                            23.90 kB
+dist/assets/fa-IR-HGAKTJCU-CIyJhh-1.js                                      24.24 kB
+dist/assets/catalog-DN6MBXWI.js                                             24.97 kB
+dist/assets/OfficeEditorActionRail-FiF-7NIv.js                              25.10 kB
+dist/assets/wardleyDiagram-VM6X3IG4-BQXolCpB.js                             25.23 kB
+dist/assets/ar-SA-G6X2FPQ2-gmQ0sqUV.js                                      25.67 kB
+dist/assets/dist-jZwcuzR9.js                                                25.78 kB
+dist/assets/document-design-xTeiRfHc.js                                     26.11 kB
+dist/assets/equationRibbonCopy-Dyy7DjRH.js                                  26.25 kB
+dist/assets/utils-DXalBF5w.js                                               26.41 kB
+dist/assets/dist-BDshDfE_.js                                                26.86 kB
+dist/assets/dist-JwBVbucK.js                                                27.01 kB
+dist/assets/rough.esm-CSKSodPl.js                                           27.10 kB
+dist/assets/excel-cut-families-DFjzTAGi.js                                  27.59 kB
+dist/assets/y-tiptap-C1KhKBVN.js                                            27.60 kB
+dist/assets/ImportedEditableStatusBar-LiNXZe82.js                           27.81 kB
+dist/assets/pa-IN-N4M65BXN-CQD1aMM3.js                                      27.98 kB
+dist/assets/dist-DmvTJbyW.js                                                28.33 kB
+dist/assets/DocumentHomeRibbonIcons-DtgX_no1.js                             28.44 kB
+dist/assets/gitGraphDiagram-WWUBYQGX-B6rdCw72.js                            29.03 kB
+dist/assets/purify.es-B0g7npkC.js                                           29.08 kB
+dist/assets/dist-CgOd48D_2.js                                               29.11 kB
+dist/assets/ku-TR-6OUDTVRD-DxzL3_hu.js                                      29.32 kB
+dist/assets/sr-Latn--UaIPXGI.js                                             29.34 kB
+dist/assets/OfficeDrawingSelection-Tqgkep61.js                              29.53 kB
+dist/assets/el-GR-BZB4AONW-BQgL2fhh.js                                      29.67 kB
+dist/assets/office-shape-adjust-handles-CvLhnEJ-.js                         29.81 kB
+dist/assets/presentation-paragraphs-s6_iIGA4.js                             30.34 kB
+dist/assets/dropdown-menu-e6mtboEw.js                                       30.36 kB
+dist/assets/document-controls-BU0IfDr3.js                                   30.37 kB
+dist/assets/timeline-definition-24CTP7MA-XgSaauP7.js                        30.43 kB
+dist/assets/OfficeTaskPane-CK25O3hv.js                                      30.45 kB
+dist/assets/windows-office-faces-B1-N_Q77.js                                30.49 kB
+dist/assets/python-runner-BT2Rx9DF.js                                       30.60 kB
+dist/assets/dist-4kvC4DYY.js                                                30.72 kB
+dist/assets/erDiagram-RLTQ6QDP-IFuOdf41.js                                  30.72 kB
+dist/assets/ru-RU-B4JR7IUQ-C2-Ortyw.js                                      30.74 kB
+dist/assets/requirementDiagram-BXWQKSXE-CilM7xYE.js                         31.03 kB
+dist/assets/uk-UA-QMV73CPH-CKYaJ9WU.js                                      31.64 kB
+dist/assets/pica-D0pwGKw7.js                                                31.82 kB
+dist/assets/office-text-outline-overlay-R2cVQANl.js                         32.05 kB
+dist/assets/hi-IN-IWLTKZ5I-BMHouFZC.js                                      32.35 kB
+dist/assets/json-crdt-8sbVCeW-.js                                           33.49 kB
+dist/assets/quadrantDiagram-AXDQQJYC-BxBkaPo7.js                            33.55 kB
+dist/assets/ta-IN-2NMHFXQM-IdwMbxCh.js                                      35.27 kB
+dist/assets/dist-CYI5i83y.js                                                35.31 kB
+dist/assets/OfficeGlChart-B2sMGwO8.js                                       36.21 kB
+dist/assets/chunk-OSK3NFVY-sP9s-xDA.js                                      36.47 kB
+dist/assets/mermaid.core-Br-NPgnl.js                                        36.61 kB
+dist/assets/km-KH-HSX4SM5Z-mZRhpSZ2.js                                      36.65 kB
+dist/assets/dagre-CNOzUhxk.js                                               36.85 kB
+dist/assets/equationCatalog-DqrOV701.js                                     37.69 kB
+dist/assets/presentation-native-smartart-qAV4FjF6.js                        37.73 kB
+dist/assets/chunk-IMKFNOWR--TI55rXJ.js                                      37.75 kB
+dist/assets/react-BNw3aQD2.js                                               38.19 kB
+dist/assets/slot-picture-format-BBLttFUk.js                                 38.68 kB
+dist/assets/sankeyDiagram-P5KCCOFB-DMcpPxSr.js                              38.87 kB
+dist/assets/d3-scale-DyrVIQYS.js                                            40.71 kB
+dist/assets/vennDiagram-4TSXK5OY-nBo32u1E.js                                41.19 kB
+dist/assets/blockDiagram-I7D4REHJ-DT2KxcVU.js                               41.45 kB
+dist/assets/presentation-theme-color-binding-BuOhf5jH.js                    41.63 kB
+dist/assets/mr-IN-CRQNXWMA-DNY1aRAe.js                                      42.25 kB
+dist/assets/xychartDiagram-S5SC5T6Z-BJDMEVw9.js                             42.88 kB
+dist/assets/use-touch-reorder-gbAqKoRM.js                                   43.54 kB
+dist/assets/wordFontMetrics-D5rXztQ0.js                                     43.64 kB
+dist/assets/dist-B8Gtci41.js                                                44.53 kB
+dist/assets/dist-6WQrDrPI.js                                                44.58 kB
+dist/assets/image-blob-reduce.esm-DLFdRAwc.js                               45.44 kB
+dist/assets/live-transform-DXEDTukd.js                                      46.35 kB
+dist/assets/chunk-LNGE3PJU-DNNNwF8Y.js                                      46.38 kB
+dist/assets/OfficeSemanticIcon-PvHK1gNW.js                                  46.87 kB
+dist/assets/dist-CBN0owcQ.js                                                47.73 kB
+dist/assets/measure-BuHAJJ-m.js                                             48.03 kB
+dist/assets/sr-Cyrl-Bz7h1uUx.js                                             48.22 kB
+dist/assets/list-text-model-BibZxrhj.js                                     48.60 kB
+dist/assets/chunk-TICWLB2K-COsL3ySQ.js                                      48.89 kB
+dist/assets/OfficeFloatingMiniToolbar-BHDH4EHG.js                           49.04 kB
+dist/assets/deck-model-CG8CjikZ.js                                          49.11 kB
+dist/assets/presentation-authored-preset-geometry-i52PYmuf.js               49.20 kB
+dist/assets/OfficeHomeRibbon-BcVJO0I7.js                                    51.32 kB
+dist/assets/chunk-GMAD6QVW-sBSznd7u.js                                      51.89 kB
+dist/assets/office-text-warp-VqolpGnE.js                                    52.29 kB
+dist/assets/ganttDiagram-EL5Y4UJY-ZnleUqK-.js                               52.43 kB
+dist/assets/dist-B9me2ia2.js                                                52.57 kB
+dist/assets/presentation-controls-CH5nmhV2.js                               53.37 kB
+dist/assets/edit-in-2d-CLOmOTkc.js                                          54.02 kB
+dist/assets/chart-v2-model-Dj1S-gt-.js                                      54.50 kB
+dist/assets/text-style-runs-7YnRqxlU.js                                     56.21 kB
+dist/assets/presentation-runs-Tzp_EAU9.js                                   56.95 kB
+dist/assets/sr-Latn-DZyWx9b7.js                                             59.56 kB
+dist/assets/OfficeTouchCommandBar-CyO4KkVQ.js                               60.90 kB
+dist/assets/chunk-SHT3W25Y-FeNmonmZ.js                                      61.33 kB
+dist/assets/PresentationVideoExportDialog-BhDyHAxf.js                       63.19 kB
+dist/assets/c4Diagram-7LVT6UL2-Cn_poCg6.js                                  64.76 kB
+dist/assets/documentEditEventBus-DAAWulWN.js                                65.12 kB
+dist/assets/PresentationPresentOverlay-Bcrjwhsf.js                          66.46 kB
+dist/assets/native-text-annotations-8P2eamaX.js                             67.73 kB
+dist/assets/OfficePenPalette-R87nbxz1.js                                    68.08 kB
+dist/assets/SpreadsheetDialogIcon-qHytIXma.js                               69.28 kB
+dist/assets/m809fa6700a-CADjGM6R.js                                         70.07 kB
+dist/assets/imeCompositionGuard-BAxT6X7K.js                                 73.40 kB
+dist/assets/OfficeChartDataTableGrid-Ckq_WnfD.js                            74.94 kB
+dist/assets/presentation-collab-text-BQhuR_bI.js                            78.77 kB
+dist/assets/hangul-em-OwwHPChg.js                                           78.82 kB
+dist/assets/cose-bilkent-JH36ORCC-ouR-KrQX.js                               81.45 kB
+dist/assets/save-policy-AtB5zUAP.js                                         81.63 kB
+dist/assets/OfficeCommentsPane-CNInsOff.js                                  82.44 kB
+dist/assets/dist-BKZJfOue.js                                                83.68 kB
+dist/assets/yjs-hgYvjwJV.js                                                 86.65 kB
+dist/assets/dist-ChecoGey.js                                                86.91 kB
+dist/assets/sr-Cyrl-T9HEs9W6.js                                             89.78 kB
+dist/assets/dist-DYK4XIej.js                                                90.17 kB
+dist/assets/standalone-DciWvXrt.js                                          90.41 kB
+dist/assets/PdfTextEditor-CPjkguT7.js                                       93.30 kB
+dist/assets/upload-failure-DNhy5FQY.js                                      93.72 kB
+dist/assets/jszip.min-BIHHGdhQ.js                                           95.88 kB
+dist/assets/error-catalog-B_Dp_sRI.js                                       97.79 kB
+dist/assets/dist-D4INj_Il.js                                                98.14 kB
+dist/assets/dist-B_WJOuCO.js                                               103.89 kB
+dist/assets/chunk-4HAMMTFA-qvYeUnBq.js                                     104.87 kB
+dist/assets/useEditorSurfaceEditable-ZxHRn1la.js                           107.00 kB
+dist/assets/console-notebooks-Dngpxtqu.js                                  109.20 kB
+dist/assets/swimlanes-42K2YHIH-D_hhrleS.js                                 111.17 kB
+dist/assets/chart-DWQtyi9j.js                                              115.77 kB
+dist/assets/console-notebooks-CLttV4I4.js                                  115.77 kB
+dist/assets/sequenceDiagram-WJ2MYXX4-o0wGS76d.js                           115.87 kB
+dist/assets/DocumentChartWorkbookWindow-Deb8RH34.js                        118.11 kB
+dist/assets/lazyKatex-DTZL9-tV.js                                          118.21 kB
+dist/assets/glyphs-CI4vw4O4.js                                             119.85 kB
+dist/assets/yaml-DFrk1JXH.js                                               119.94 kB
+dist/assets/oversized-import-TxaVBDyT.js                                   123.52 kB
+dist/assets/chartBlockShared-Dz6ZjNTW.js                                   123.53 kB
+dist/assets/footnoteExtension-Brc5SjIC.js                                  125.87 kB
+dist/assets/houseIcons-C8PFCApA.js                                         127.05 kB
+dist/assets/markdown-_pED2yCD.js                                           140.34 kB
+dist/assets/workbook-values-cache-DIgnghoH.js                              140.64 kB
+dist/assets/pageBlockExtension-0rHYGQI_.js                                 147.20 kB
+dist/assets/architectureDiagram-5GKGNRK7-DnkQVT3-.js                       149.33 kB
+dist/assets/postcss-B-PGuXLA.js                                            149.48 kB
+dist/assets/visualMathEditor-BjvWfRtw.js                                   154.54 kB
+dist/assets/html-C-670kKg.js                                               160.22 kB
+dist/assets/parser-CtKUsg0F.js                                             164.40 kB
+dist/assets/DocumentImmersiveReader-B6D-C-rf.js                            168.72 kB
+dist/assets/OfficeAllChartsDialog-C0OK_84q.js                              177.93 kB
+dist/assets/document-page-parts-pny0TYzi.js                                179.13 kB
+dist/assets/server.browser-Tiu3YjLW.js                                     187.40 kB
+dist/assets/scroll-follow-i3o0HUSo.js                                      203.51 kB
+dist/assets/estree-Dc6RB3qU.js                                             203.92 kB
+dist/assets/dist-DmyNSc3G.js                                               204.55 kB
+dist/assets/office-wrap-advances-extra-CwpGyOJr.js                         207.23 kB
+dist/assets/chunk-DU6HZSFF-CInw91Sa.js                                     208.89 kB
+dist/assets/office-list-catalog-Dra9tjE6.js                                215.31 kB
+dist/assets/DocumentFormatting-WHkVPGZX.js                                 215.37 kB
+dist/assets/index-CIWyewMM.js                                              215.99 kB
+dist/assets/sideBySide-DlTHPnDz.js                                         222.94 kB
+dist/assets/substitutes-CR66xFBE.js                                        233.18 kB
+dist/assets/presentation-shape-style-adapter-DKdgFGrT.js                   248.15 kB
+dist/assets/katex-_GUy8tgO.js                                              259.23 kB
+dist/assets/esm-uU04TAHj.js                                                262.25 kB
+dist/assets/esm-D7eBCaO_.js                                                286.67 kB
+dist/assets/dist-BJtx4VRT.js                                               313.61 kB
+dist/assets/babel-DYJeLYz_.js                                              315.14 kB
+dist/assets/citations-BZGNHUQ8.js                                          339.75 kB
+dist/assets/presentation-default-preset-programs.generated-BiPdnRXP.js     391.90 kB
+dist/assets/structured-document-DB67qj1Z.js                                403.40 kB
+dist/assets/PresentationHeaderFooterOverlay-B1RcwIdL.js                    405.87 kB
+dist/assets/pdf-BiSk-fP7.js                                                410.01 kB
+dist/assets/linkSeriesData-D3uSQqLr.js                                     435.44 kB
+dist/assets/native-page-schemas-BVSgwnaN.js                                441.44 kB
+dist/assets/cytoscape.esm-CA4h-8no.js                            [INEFFECTIVE_DYNAMIC_IMPORT] ../../node_modules/modern-screenshot/dist/index.mjs is dynamically imported by ../../packages/core/src/web/lib/region-capture.ts but also statically imported by ../../packages/slides/src/web/components/notebook/contents/presentation/PresentationVideoExporter.tsx, dynamic import will not move module into another chunk.
+
+          442.59 kB
+dist/assets/diagnosticMessages.generated-CoziXlA5.js                       444.40 kB
+dist/assets/diagnosticMessages.generated-Bln_kMOz.js                       446.06 kB
+dist/assets/pdfjs-legacy-build-QLTPhwC3.js                                 468.42 kB
+dist/assets/diagnosticMessages.generated-D_d9cAca.js                       472.35 kB
+dist/assets/diagnosticMessages.generated-CHabRn7U.js                       482.33 kB
+dist/assets/diagnosticMessages.generated-D2h1L5_I.js                       482.40 kB
+dist/assets/diagnosticMessages.generated-B7_6EavN.js                       488.96 kB
+dist/assets/diagnosticMessages.generated-DwNp7qGS.js                       491.24 kB
+dist/assets/diagnosticMessages.generated-CosTnhlu.js                       492.67 kB
+dist/assets/diagnosticMessages.generated-DosGbFTN.js                       493.85 kB
+dist/assets/diagnosticMessages.generated-CIUj2awE.js                       498.00 kB
+dist/assets/diagnosticMessages.generated-DC9Qg8mx.js                       499.50 kB
+dist/assets/es-DMBrNm-X.js                                                 519.51 kB
+dist/assets/diagnosticMessages.generated-DmexM8nN.js                       533.24 kB
+dist/assets/prod-Dqvptk4w.js                                               534.34 kB
+dist/assets/chunk-K2UTITRG-BqKVUF3B.js                                     534.73 kB
+dist/assets/PdfRibbonButton-COzZGyXJ.js                                    547.36 kB
+dist/assets/diagnosticMessages.generated-DSH1uZqE.js                       591.49 kB
+dist/assets/renderer-BxcGNgqC.js                                           599.51 kB
+dist/assets/echarts-gl-DCHYHn5V.js                                         603.82 kB
+dist/assets/chunk-FOHPRMQF-CdD2_EOh.js                                     662.70 kB
+dist/assets/echarts-BThIcQNJ.js                                            698.88 kB
+dist/assets/documentShapeExtension-BL3Ao7Ms.js                             706.99 kB
+dist/assets/documentChartWorkbook-BVI_T0gW.js                              723.05 kB
+dist/assets/fontkit.es-D2oeXU9L.js                                         756.63 kB
+dist/assets/name-syntax-BOdR3Wkc.js                                        758.47 kB
+dist/assets/mathlive.min-vqEoVwbE.js                                       801.10 kB
+dist/assets/typescript-C2MPqNmE.js                                         885.48 kB
+dist/assets/console-notebooks-DqoIUjON.js                                1,020.47 kB
+dist/assets/console-notebooks-BsesASlX.js                                1,264.32 kB
+dist/assets/console-notebooks-CdBBnz1V.js                                1,283.17 kB
+dist/assets/console-notebooks-Bj2CEGUb.js                                1,296.88 kB
+dist/assets/src-L7ghqJ5x.js                                              1,337.88 kB
+dist/assets/console-notebooks-Dc8qZdM92.js                               1,347.64 kB
+dist/assets/console-notebooks-NafjyhnM2.js                               1,349.28 kB
+dist/assets/console-notebooks-C24Tz2fx2.js                               1,361.60 kB
+dist/assets/console-notebooks-Bm0xyA3h.js                                1,363.95 kB
+dist/assets/console-notebooks-CtU2Avs7.js                                1,373.54 kB
+dist/assets/console-notebooks-D8pzehMa.js                                1,378.88 kB
+dist/assets/console-notebooks-BQuToEiu.js                                1,379.59 kB
+dist/assets/console-notebooks-CONdMNIy.js                                1,385.30 kB
+dist/assets/console-notebooks-CWc6ayQ_.js                                1,386.48 kB
+dist/assets/console-notebooks-CXaXf05A.js                                1,394.07 kB
+dist/assets/console-notebooks-mZ7sIb7d.js                                1,395.84 kB
+dist/assets/console-notebooks-CyLPpK7N.js                                1,402.28 kB
+dist/assets/console-notebooks-1N5h3KM5.js                                1,406.15 kB
+dist/assets/console-notebooks-Dp4Wl2Lb2.js                               1,411.29 kB
+dist/assets/console-notebooks-B5vMeYW82.js                               1,414.24 kB
+dist/assets/console-notebooks-DVvu7v7K.js                                1,414.54 kB
+dist/assets/console-notebooks-Cw27IJNK.js                                1,414.80 kB
+dist/assets/console-notebooks-FjTVsBrK2.js                               1,425.14 kB
+dist/assets/console-notebooks-DSyYIjeo.js                                1,427.16 kB
+dist/assets/console-notebooks-DpEttXbC2.js                               1,428.40 kB
+dist/assets/console-notebooks-DcNgo6l8.js                                1,432.27 kB
+dist/assets/console-notebooks-BLAmd4Zl.js                                1,435.45 kB
+dist/assets/console-notebooks-DGONOnob2.js                               1,438.29 kB
+dist/assets/console-notebooks-BcF04pkd.js                                1,452.54 kB
+dist/assets/console-notebooks-DMzVvfyg2.js                               1,454.41 kB
+dist/assets/console-notebooks-ChTF07cp2.js                               1,455.49 kB
+dist/assets/console-notebooks-CAxhevLC.js                                1,456.87 kB
+dist/assets/console-notebooks-TI6RSqwi.js                                1,488.06 kB
+dist/assets/console-notebooks-CrrK4Ih7.js                                1,500.80 kB
+dist/assets/PDFViewer-Dhj4l4jI.js                                        1,510.23 kB
+dist/assets/console-notebooks-C5et-CNA2.js                               1,574.37 kB
+dist/assets/console-notebooks-at-rZsol.js                                1,587.48 kB
+dist/assets/PresentationWindow-CyHcbx2G.js                               1,603.97 kB
+dist/assets/console-notebooks-DVyJ7tnr.js                                1,658.34 kB
+dist/assets/console-notebooks-Di7Ou5HP.js                                1,723.48 kB
+dist/assets/PdfPageWindow-CKDoH0ih.js                                    1,742.80 kB
+dist/assets/chunk-EIO257PC-BiAg7S3S.js                                   1,821.04 kB
+dist/assets/console-notebooks-C6oMTdMN.js                                1,823.73 kB
+dist/assets/console-notebooks-CKF-MElH.js                                1,855.17 kB
+dist/assets/console-notebooks-w9f6_Pzo2.js                               1,877.66 kB
+dist/assets/console-notebooks-CGgr2JHo.js                                1,881.98 kB
+dist/assets/console-notebooks-BqH0K-wK.js                                1,902.88 kB
+dist/assets/console-notebooks-CmS8sEsr.js                                1,931.58 kB
+dist/assets/console-notebooks-BTcitdi1.js                                2,010.15 kB
+dist/assets/console-notebooks-DJXdEUP02.js                               2,124.07 kB
+dist/assets/console-notebooks-CckeSOkn.js                                2,169.99 kB
+dist/assets/console-notebooks-CNsNv0hU.js                                2,201.93 kB
+dist/assets/NoteEditor-Bv_c_3Fz.js                                       3,126.66 kB
+dist/assets/typescript-Dn9pm9Ks.js                                       3,455.31 kB
+dist/assets/SpreadsheetWindow-D65Zr2em.js                                3,824.84 kB
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/sheets/src/web/lib/spreadsheet/tiled-workbook.ts is dynamically imported by ../../packages/sheets/src/web/lib/spreadsheet/tiled-sheets.ts but also statically imported by ../../packages/sheets/src/web/lib/spreadsheet/kept-workbook-copy.ts, dynamic import will not move module into another chunk.
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vite:css-post (23%)
+  - vite:build-import-analysis (19%)
+  - vite:asset (18%)
+  - vite:terser (17%)
+  - vite:worker (11%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+✓ built in 3m 16s
+[exit 0]
+
+$ du -sh apps/playground/dist
+244M	apps/playground/dist
+[exit 0]
+
+$ du -sb apps/playground/dist
+250342947	apps/playground/dist
+[exit 0]
+
+$ npm install --no-save --no-audit --no-fund playwright@1.58.2
+
+added 2 packages in 15s
+[exit 0]
+
+$ npx --no-install playwright --version
+Version 1.58.2
+[exit 0]
+
+$ npx --no-install playwright install chromium
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+Downloading Chrome for Testing 145.0.7632.6 (playwright chromium v1208) from https://cdn.playwright.dev/builds/cft/145.0.7632.6/linux64/chrome-linux64.zip
+|                                                                                |   0% of 167.3 MiB
+|■■■■■■■■                                                                        |  10% of 167.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 167.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 167.3 MiB
+Chrome for Testing 145.0.7632.6 (playwright chromium v1208) downloaded to /tmp/mroffice-uat-runtime/browsers/chromium-1208
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+Downloading FFmpeg (playwright ffmpeg v1011) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+|                                                                                |   0% of 2.3 MiB
+|■■■■■■■■                                                                        |  10% of 2.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+FFmpeg (playwright ffmpeg v1011) downloaded to /tmp/mroffice-uat-runtime/browsers/ffmpeg-1011
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+Downloading Chrome Headless Shell 145.0.7632.6 (playwright chromium-headless-shell v1208) from https://cdn.playwright.dev/builds/cft/145.0.7632.6/linux64/chrome-headless-shell-linux64.zip
+|                                                                                |   0% of 110.9 MiB
+|■■■■■■■■                                                                        |  10% of 110.9 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 110.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 110.9 MiB
+Chrome Headless Shell 145.0.7632.6 (playwright chromium-headless-shell v1208) downloaded to /tmp/mroffice-uat-runtime/browsers/chromium_headless_shell-1208
+[exit 0]
+
+$ node scripts/smoke.mjs
+page: 8 assets load
+browser: editors that make new files: New Code, New Document, New Spreadsheet, New Presentation
+browser: New Code: saved untitled.py (42 bytes) and opened it again
+browser: New Document: saved Untitled.mrdoc (3876 bytes) and opened it again
+browser: New Spreadsheet: arithmetic between cells calculated (=A1*A2 over 6 and 7 is 42)
+browser: New Spreadsheet: saved Workbook.mrsheet (355 bytes) and opened it again
+browser: New Presentation: saved Presentation.mrslides (739 bytes) and opened it again
+browser: page.html opened in the document editor
+smoke passed
+[exit 0]
+
+$ setsid npm run preview > /tmp/mroffice-uat-runtime/preview.stdout 2>&1 &
+
+$ cat /tmp/mroffice-uat-runtime/preview.stdout
+
+> preview
+> npm run preview -w @mrnote/playground
+
+
+> @mrnote/playground@0.1.0 preview
+> vite preview
+
+  ➜  Local:   http://127.0.0.1:5178/
+[exit 0]
+
+$ curl --max-time 10 --fail --silent --show-error --dump-header /tmp/mroffice-uat-runtime/preview.headers --output /tmp/mroffice-uat-runtime/preview.html http://127.0.0.1:5178/
+[exit 0]
+
+$ cat /tmp/mroffice-uat-runtime/preview.headers
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"749-y7bYgCDtpXidZZmABtTCHAy8SdQ"
+Date: Fri, 27 Nov 2026 04:41:41 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1865
+
+[exit 0]
+
+$ cmp -s /tmp/mroffice-uat-runtime/preview.html apps/playground/dist/index.html
+[exit 0]
+
+$ kill -- -257016
+
+$ git status --short --branch
+## main...origin/main
+ M THIRD_PARTY_NOTICES.md
+[exit 0]
+
+$ df -h . /tmp
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       147G  137G  2.2G  99% /
+tmpfs           7.6G  1.2G  6.4G  16% /tmp
+[exit 0]
+
+--- desktop | 2026-11-27T11:31:19+07:00 ---
+Thư mục clone nghiệm thu: /home/cuongdo/MROffice/MROffice-acceptance
+
+$ cd apps/desktop
+[exit 0]
+
+$ env ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --no-audit --no-fund
+npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+added 286 packages in 59s
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+[exit 0]
+
+$ npm test
+
+> mroffice-editors-desktop@0.1.0 test
+> npm run build && node --test test/app-state.test.mjs test/component.test.mjs test/default-app-offer.test.mjs test/document-target.test.mjs test/document-thumbnail.test.mjs test/editors-server.test.mjs test/files.test.mjs test/launch-cache.test.mjs test/navigation.test.mjs test/permissions.test.mjs test/prelaunch.test.mjs test/service-log.test.mjs test/web-port.test.mjs
+
+
+> mroffice-editors-desktop@0.1.0 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# Subtest: each element is a line with its id, what it offers and where it is in the window's picture
+ok 1 - each element is a line with its id, what it offers and where it is in the window's picture
+  ---
+  duration_ms: 45.4993
+  type: 'test'
+  ...
+# Subtest: a second read of the same window says only what changed, the whole when asked or when most changed
+ok 2 - a second read of the same window says only what changed, the whole when asked or when most changed
+  ---
+  duration_ms: 9.917765
+  type: 'test'
+  ...
+# Subtest: after a step the window is read until it is still: about a second, up to five while it loads
+ok 3 - after a step the window is read until it is still: about a second, up to five while it loads
+  ---
+  duration_ms: 20.791536
+  type: 'test'
+  ...
+# Subtest: an app is found by its name in any case and spacing, its id or path, then by a near name, running ones first
+ok 4 - an app is found by its name in any case and spacing, its id or path, then by a near name, running ones first
+  ---
+  duration_ms: 42.858982
+  type: 'test'
+  ...
+# Subtest: each Windows step is one whole script: the C\#, the request as data, an answer even when it fails
+ok 5 - each Windows step is one whole script: the C\#, the request as data, an answer even when it fails
+  ---
+  duration_ms: 4.233928
+  type: 'test'
+  ...
+# Subtest: the component is looked for in the variable's folder, the app's resources, then the data folder
+ok 6 - the component is looked for in the variable's folder, the app's resources, then the data folder
+  ---
+  duration_ms: 7.750651
+  type: 'test'
+  ...
+# Subtest: only a whole component built for this shell, for this computer, is used
+ok 7 - only a whole component built for this shell, for this computer, is used
+  ---
+  duration_ms: 42.135177
+  type: 'test'
+  ...
+# Subtest: this shell names the contract its component must have
+ok 8 - this shell names the contract its component must have
+  ---
+  duration_ms: 1.272708
+  type: 'test'
+  ...
+# Subtest: asks when any type opens with another app, not when all open here
+ok 9 - asks when any type opens with another app, not when all open here
+  ---
+  duration_ms: 18.413521
+  type: 'test'
+  ...
+# Subtest: never after No thanks, nor without an answer from the system
+ok 10 - never after No thanks, nor without an answer from the system
+  ---
+  duration_ms: 1.012808
+  type: 'test'
+  ...
+# Subtest: No thanks is remembered across launches, and can be taken back
+ok 11 - No thanks is remembered across launches, and can be taken back
+  ---
+  duration_ms: 13.77099
+  type: 'test'
+  ...
+# Subtest: reads a ProgID out of reg query
+ok 12 - reads a ProgID out of reg query
+  ---
+  duration_ms: 1.797012
+  type: 'test'
+  ...
+# Subtest: the launch question goes back when the page that held it reloads or closes unanswered
+ok 13 - the launch question goes back when the page that held it reloads or closes unanswered
+  ---
+  duration_ms: 1.881912
+  type: 'test'
+  ...
+# Subtest: an answer ends the launch question for the run, whichever page asks next
+ok 14 - an answer ends the launch question for the run, whichever page asks next
+  ---
+  duration_ms: 0.929807
+  type: 'test'
+  ...
+# Subtest: a document goes to the focused window, else the one used last, else a new one
+ok 15 - a document goes to the focused window, else the one used last, else a new one
+  ---
+  duration_ms: 5.367436
+  type: 'test'
+  ...
+# Subtest: a window never tracked (a page's scratch window, the splash) is never the target
+ok 16 - a window never tracked (a page's scratch window, the splash) is never the target
+  ---
+  duration_ms: 0.564604
+  type: 'test'
+  ...
+# Subtest: a deck's first-slide picture is read from its zip, stored or deflated; none when it has none
+ok 17 - a deck's first-slide picture is read from its zip, stored or deflated; none when it has none
+  ---
+  duration_ms: 29.207293
+  type: 'test'
+  ...
+# Subtest: the instant first page is offered only for the kinds the app opens
+ok 18 - the instant first page is offered only for the kinds the app opens
+  ---
+  duration_ms: 1.385109
+  type: 'test'
+  ...
+# Subtest: Quick Look's first page is read back from what qlmanage writes, and nothing on failure
+ok 19 - Quick Look's first page is read back from what qlmanage writes, and nothing on failure
+  ---
+  duration_ms: 115.978662
+  type: 'test'
+  ...
+# Subtest: only files under the build's folder are served
+ok 20 - only files under the build's folder are served
+  ---
+  duration_ms: 6.234841
+  type: 'test'
+  ...
+# Subtest: the server answers its own host, and keeps its port from one start to the next
+ok 21 - the server answers its own host, and keeps its port from one start to the next
+  ---
+  duration_ms: 414.838828
+  type: 'test'
+  ...
+# Subtest: the editors' files are opened, others are not
+ok 22 - the editors' files are opened, others are not
+  ---
+  duration_ms: 15.963406
+  type: 'test'
+  ...
+# Subtest: documents among a process's arguments, resolved against its folder
+ok 23 - documents among a process's arguments, resolved against its folder
+  ---
+  duration_ms: 7.722351
+  type: 'test'
+  ...
+# Subtest: a save goes back into the file when the editor saves the same kind
+ok 24 - a save goes back into the file when the editor saves the same kind
+  ---
+  duration_ms: 2.609817
+  type: 'test'
+  ...
+# Subtest: files are read whole, and written whole or not at all
+ok 25 - files are read whole, and written whole or not at all
+  ---
+  duration_ms: 74.133987
+  type: 'test'
+  ...
+# Subtest: the fingerprint is the API's for the same files
+ok 26 - the fingerprint is the API's for the same files
+  ---
+  duration_ms: 66.715339
+  type: 'test'
+  ...
+# Subtest: an emptied log and its index count as no log: their removal as the last connection closes is no change
+ok 27 - an emptied log and its index count as no log: their removal as the last connection closes is no change
+  ---
+  duration_ms: 26.507775
+  type: 'test'
+  ...
+# Subtest: a cache kept with this launch's key over the files as they are is used
+ok 28 - a cache kept with this launch's key over the files as they are is used
+  ---
+  duration_ms: 19.954131
+  type: 'test'
+  ...
+# Subtest: a database written since, in its middle, its end, or by a new -shm, is not used and the cache is deleted
+ok 29 - a database written since, in its middle, its end, or by a new -shm, is not used and the cache is deleted
+  ---
+  duration_ms: 55.324663
+  type: 'test'
+  ...
+# Subtest: another version, web build, product or account is not used
+ok 30 - another version, web build, product or account is not used
+  ---
+  duration_ms: 14.926198
+  type: 'test'
+  ...
+# Subtest: only the editors' pages load in the app; web links go to the browser
+ok 31 - only the editors' pages load in the app; web links go to the browser
+  ---
+  duration_ms: 5.544136
+  type: 'test'
+  ...
+# Subtest: a page may open a blank popup, links open in the browser, nothing else opens
+ok 32 - a page may open a blank popup, links open in the browser, nothing else opens
+  ---
+  duration_ms: 2.077814
+  type: 'test'
+  ...
+# Subtest: the site gets what its editors use
+ok 33 - the site gets what its editors use
+  ---
+  duration_ms: 7.494849
+  type: 'test'
+  ...
+# Subtest: nothing else, and nobody else
+ok 34 - nothing else, and nobody else
+  ---
+  duration_ms: 1.907512
+  type: 'test'
+  ...
+# Subtest: notifications stay off until the person turns them on, as in a browser
+ok 35 - notifications stay off until the person turns them on, as in a browser
+  ---
+  duration_ms: 12.462482
+  type: 'test'
+  ...
+# Subtest: a launch with the login's argument starts in the background, any other does not
+ok 36 - a launch with the login's argument starts in the background, any other does not
+  ---
+  duration_ms: 4.860232
+  type: 'test'
+  ...
+# Subtest: the LaunchAgent opens the app hidden in the background, at login, by its bundle
+ok 37 - the LaunchAgent opens the app hidden in the background, at login, by its bundle
+  ---
+  duration_ms: 5.503636
+  type: 'test'
+  ...
+# Subtest: on by default (owner, 2026-11-15): only the person's own "off" keeps it off
+ok 38 - on by default (owner, 2026-11-15): only the person's own "off" keeps it off
+  ---
+  duration_ms: 9.399462
+  type: 'test'
+  ...
+# Subtest: a service that stops while nothing is shown is restarted quietly, three times in half an hour at most
+ok 39 - a service that stops while nothing is shown is restarted quietly, three times in half an hour at most
+  ---
+  duration_ms: 2.211014
+  type: 'test'
+  ...
+# Subtest: a restart keeps what the last run wrote
+ok 40 - a restart keeps what the last run wrote
+  ---
+  duration_ms: 118.786781
+  type: 'test'
+  ...
+# Subtest: a full log turns over, at most three old ones kept
+ok 41 - a full log turns over, at most three old ones kept
+  ---
+  duration_ms: 124.129417
+  type: 'test'
+  ...
+# Subtest: the remembered port is used, and a first launch remembers its own
+ok 42 - the remembered port is used, and a first launch remembers its own
+  ---
+  duration_ms: 10.71217
+  type: 'test'
+  ...
+# Subtest: a remembered port still held by the last launch's server is waited for
+ok 43 - a remembered port still held by the last launch's server is waited for
+  ---
+  duration_ms: 10.53697
+  type: 'test'
+  ...
+# Subtest: a port held for good is passed over for this launch only, never forgotten
+ok 44 - a port held for good is passed over for this launch only, never forgotten
+  ---
+  duration_ms: 1.135008
+  type: 'test'
+  ...
+# Subtest: the launch's other ports are picked around the remembered one
+ok 45 - the launch's other ports are picked around the remembered one
+  ---
+  duration_ms: 1.834412
+  type: 'test'
+  ...
+# Subtest: a remembered port another program holds is passed over at once, not waited for
+ok 46 - a remembered port another program holds is passed over at once, not waited for
+  ---
+  duration_ms: 1.997213
+  type: 'test'
+  ...
+# Subtest: the last launch's server still on the port is waited for, and with no record the port is too
+ok 47 - the last launch's server still on the port is waited for, and with no record the port is too
+  ---
+  duration_ms: 2.188214
+  type: 'test'
+  ...
+# Subtest: the last launch's record is read back, and nothing else is taken for one
+ok 48 - the last launch's record is read back, and nothing else is taken for one
+  ---
+  duration_ms: 2.129214
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1284.241845
+[exit 0]
+
+Trạng thái tiến trình: web=0 desktop=0
+
+--- PDF bổ sung | 2026-11-27T11:41:41+07:00 ---
+
+$ setsid npm run preview > /tmp/mroffice-uat-runtime/pdf-preview.log 2>&1 &
+
+> preview
+> npm run preview -w @mrnote/playground
+
+
+> @mrnote/playground@0.1.0 preview
+> vite preview
+
+  ➜  Local:   http://127.0.0.1:5178/
+
+$ node /tmp/mroffice-uat-runtime/pdf-roundtrip.cjs http://127.0.0.1:5178/
+PDF: opened a one-page fixture and verified rendered text
+PDF: downloaded 876 bytes identical to the original
+PDF: reopened downloaded file in a fresh playground and verified rendered text
+PDF open / download original / reopen: PASS
+[exit 0]
+
+$ kill -- -257180
+
+--- Xác minh trạng thái mã nguồn sau pipeline ---
+
+$ git diff --stat
+ THIRD_PARTY_NOTICES.md | 70 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 69 deletions(-)
+
+Bước third-party-notices.mjs --check đã tạo lại THIRD_PARTY_NOTICES.md theo phụ thuộc Linux trước khi tải font. Lưu bản sinh tự động vào thư mục tạm và khôi phục file theo commit nghiệm thu.
+
+$ cp THIRD_PARTY_NOTICES.md /tmp/mroffice-uat-runtime/THIRD_PARTY_NOTICES.ubuntu-generated.md
+
+$ git restore --source=HEAD --worktree -- THIRD_PARTY_NOTICES.md
+
+$ git status --short --branch
+## main...origin/main
+
+$ git diff --exit-code HEAD
+[exit 0]
